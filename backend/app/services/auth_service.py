@@ -138,7 +138,7 @@ class AuthService:
             )
 
         # Revoke old refresh token (rotation)
-        stored_token.revoked_at = datetime.now(UTC).replace(tzinfo=None)
+        stored_token.revoked_at = datetime.now(UTC)
 
         # Retrieve user
         user_res = await self.db.execute(select(User).where(User.id == user_id))
@@ -168,7 +168,7 @@ class AuthService:
             )
             token = res.scalar_one_or_none()
             if token and token.revoked_at is None:
-                token.revoked_at = datetime.now(UTC).replace(tzinfo=None)
+                token.revoked_at = datetime.now(UTC)
                 await self.db.commit()
                 logger.debug("Revoked refresh token for user_id=%d", user_id)
         else:
@@ -180,7 +180,7 @@ class AuthService:
                 )
             )
             for t in tokens_res.scalars():
-                t.revoked_at = datetime.now(UTC).replace(tzinfo=None)
+                t.revoked_at = datetime.now(UTC)
             await self.db.commit()
             logger.debug("Revoked all active refresh tokens for user_id=%d", user_id)
 
@@ -213,7 +213,7 @@ class AuthService:
         refresh_record = RefreshToken(
             user_id=user.id,
             token_hash=_hash_token(refresh_token),
-            expires_at=(datetime.now(UTC) + timedelta(days=self.settings.refresh_token_expire_days)).replace(tzinfo=None),
+            expires_at=datetime.now(UTC) + timedelta(days=self.settings.refresh_token_expire_days),
         )
         self.db.add(refresh_record)
 
