@@ -4,18 +4,53 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Jawhar — Understanding the Quran, word by word</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:wght@400;500;600;700&family=Aref+Ruqaa:wght@400;700&family=Inconsolata:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.2.1/dist/reveal.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.2.1/dist/theme/white.css">
 <style>
 :root{--paper:#fbf7ee;--paper2:#f4eddd;--ink:#1f2924;--muted:#716f61;--green:#0f4a41;--deep:#062a25;--mint:#cfe6e0;--gold:#e2a82a;--line:#ded5c2;--red:#a3402d;--blue:#426e9c}
-*{box-sizing:border-box}body{background:var(--paper);color:var(--ink);font-family:'DM Sans',sans-serif}
-.reveal{font-family:'DM Sans',sans-serif;font-size:24px;color:var(--ink)}.reveal .slides{text-align:left}.reveal .slides section{height:100%;padding:46px 68px;display:flex!important;flex-direction:column;justify-content:center;overflow:hidden;background:radial-gradient(ellipse at 85% 8%,rgba(226,168,42,.09),transparent 28%),var(--paper)}
-.reveal h1,.reveal h2,.reveal h3{font-family:'Fraunces',serif;color:var(--green);text-transform:none;letter-spacing:-.035em;line-height:1.04;margin:0 0 .35em}.reveal h1{font-size:2.55em}.reveal h2{font-size:1.75em}.reveal h3{font-size:1.05em}.reveal p{font-size:.73em;line-height:1.5;color:var(--muted);margin:.25em 0}.reveal ul{font-size:.72em;line-height:1.55;color:var(--muted)}.reveal li{margin:.25em 0}.reveal strong{color:var(--green)}.reveal .controls{color:var(--green)}.reveal .progress{height:4px;color:var(--gold)}.reveal .slide-number{font-family:'DM Mono';font-size:12px;color:var(--muted);background:transparent}
-.kicker{font:500 12px 'DM Mono';letter-spacing:.18em;text-transform:uppercase;color:#8a7b55;margin-bottom:18px}.small{font-size:.55em!important}.muted{color:var(--muted)}.gold{color:#bd8611}.arabic{font:400 1.9em 'Amiri',serif;direction:rtl;color:var(--green);line-height:1.55}.word{font:700 2em 'Amiri',serif;color:var(--green);direction:rtl}.lead{font:500 1.08em 'Fraunces';color:var(--green);max-width:850px;line-height:1.25}.rule{width:68px;height:3px;background:var(--gold);margin:16px 0 22px}.tag{display:inline-block;border-radius:99px;padding:6px 12px;background:var(--mint);color:var(--green);font:500 11px 'DM Mono';letter-spacing:.04em}.tag.goldtag{background:#f8ebc8;color:#78570d}.tag.darktag{background:var(--green);color:#fff}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:18px}.grid.three{grid-template-columns:repeat(3,1fr)}.panel{background:#f3eddf;border-radius:22px;padding:20px 22px;min-width:0}.panel.dark{background:var(--deep);color:var(--paper)}.panel.dark p,.panel.dark li{color:#c3d0c8}.panel h3{margin-bottom:8px}.panel p{font-size:.62em}.metric{font:600 2.1em 'Fraunces';color:var(--green);line-height:1}.metric-label{font:500 11px 'DM Mono';letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-top:9px}.split{display:grid;grid-template-columns:1fr 1fr;gap:42px;align-items:center}.stack{display:flex;flex-direction:column;gap:10px}.bar{height:11px;background:#e4dccb;border-radius:20px;overflow:hidden}.bar>i{display:block;height:100%;background:var(--green);border-radius:20px}.bar.goldbar>i{background:var(--gold)}.flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:20px 0}.node{background:#f2ecdf;border-radius:15px;padding:13px 15px;font-size:.55em;color:var(--green);font-weight:700;flex:1;text-align:center;min-width:110px}.arrow{color:var(--gold);font-size:1.2em}.foot{position:absolute;bottom:18px;left:68px;right:68px;display:flex;justify-content:space-between;font:10px 'DM Mono';letter-spacing:.08em;color:#968b72}.starfield{position:absolute;right:-80px;top:-100px;width:520px;height:520px;opacity:.22;pointer-events:none}.orbit{fill:none;stroke:var(--gold);stroke-width:1}.dot{fill:var(--green)}.statrow{display:flex;gap:24px;margin-top:25px}.stat{border-left:2px solid var(--gold);padding-left:13px}.stat b{display:block;font:600 1.4em 'Fraunces';color:var(--green)}.stat span{font:10px 'DM Mono';color:var(--muted);text-transform:uppercase}.timeline{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:25px}.phase{padding:14px;background:#f2ecdf;border-radius:14px;min-height:115px}.phase b{display:block;font:600 .85em 'Fraunces';color:var(--green);margin-bottom:8px}.phase span{font-size:.53em;color:var(--muted)}.status{font:500 10px 'DM Mono';letter-spacing:.04em;text-transform:uppercase}.yes{color:#2f7340}.partial{color:#9b7418}.no{color:var(--red)}.quote{border-left:3px solid var(--gold);padding:4px 0 4px 20px;font:500 1.1em 'Fraunces';color:var(--green);line-height:1.3}.chart{display:flex;align-items:end;gap:13px;height:180px;padding:12px 5px 0;border-bottom:1px solid var(--line)}.chart .col{flex:1;display:flex;flex-direction:column;justify-content:end;align-items:center;height:100%;gap:8px}.chart .fill{width:65%;background:var(--green);border-radius:8px 8px 0 0;min-height:2px}.chart .fill.goldfill{background:var(--gold)}.chart label{font:10px 'DM Mono';color:var(--muted)}.chart em{font:500 11px 'DM Mono';font-style:normal;color:var(--green)}.pillrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.pill{font:11px 'DM Mono';padding:7px 10px;background:#f0e8d8;border-radius:30px;color:var(--green)}.end{background:var(--deep)!important;color:var(--paper)!important}.end h1,.end h2,.end .lead{color:var(--paper)}.end p{color:#c3d0c8}.end .foot{color:#a4b9ad}
+*{box-sizing:border-box}body{background:var(--paper);color:var(--ink);font-family:'Alegreya',sans-serif}
+.reveal{font-family:'Alegreya',sans-serif;font-size:24px;color:var(--ink)}.reveal .slides{text-align:left}.reveal .slides section{height:100%;padding:46px 68px;display:flex!important;flex-direction:column;justify-content:center;overflow:hidden;background:radial-gradient(ellipse at 85% 8%,rgba(226,168,42,.09),transparent 28%),var(--paper)}
+.reveal h1,.reveal h2,.reveal h3{font-family:'Alegreya',serif;color:var(--green);text-transform:none;letter-spacing:-.035em;line-height:1.04;margin:0 0 .35em}.reveal h1{font-size:2.55em}.reveal h2{font-size:1.75em}.reveal h3{font-size:1.05em}.reveal p{font-size:.73em;line-height:1.5;color:var(--muted);margin:.25em 0}.reveal ul{font-size:.72em;line-height:1.55;color:var(--muted)}.reveal li{margin:.25em 0}.reveal strong{color:var(--green)}.reveal .controls{color:var(--green)}.reveal .progress{height:4px;color:var(--gold)}.reveal .slide-number{font-family:'Inconsolata';font-size:12px;color:var(--muted);background:transparent}
+.kicker{font:500 12px 'Inconsolata';letter-spacing:.18em;text-transform:uppercase;color:#8a7b55;margin-bottom:18px}.small{font-size:.55em!important}.muted{color:var(--muted)}.gold{color:#bd8611}.arabic{font:400 1.9em 'Aref Ruqaa',serif;direction:rtl;color:var(--green);line-height:1.55}.word{font:700 2em 'Aref Ruqaa',serif;color:var(--green);direction:rtl}.lead{font:500 1.08em 'Alegreya';color:var(--green);max-width:850px;line-height:1.25}.rule{width:68px;height:3px;background:var(--gold);margin:16px 0 22px}.tag{display:inline-block;border-radius:99px;padding:6px 12px;background:var(--mint);color:var(--green);font:500 11px 'Inconsolata';letter-spacing:.04em}.tag.goldtag{background:#f8ebc8;color:#78570d}.tag.darktag{background:var(--green);color:#fff}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:18px}.grid.three{grid-template-columns:repeat(3,1fr)}.panel{background:#f3eddf;border-radius:22px;padding:20px 22px;min-width:0}.panel.dark{background:var(--deep);color:var(--paper)}.panel.dark p,.panel.dark li{color:#c3d0c8}.panel h3{margin-bottom:8px}.panel p{font-size:.62em}.metric{font:600 2.1em 'Alegreya';color:var(--green);line-height:1}.metric-label{font:500 11px 'Inconsolata';letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-top:9px}.split{display:grid;grid-template-columns:1fr 1fr;gap:42px;align-items:center}.stack{display:flex;flex-direction:column;gap:10px}.bar{height:11px;background:#e4dccb;border-radius:20px;overflow:hidden}.bar>i{display:block;height:100%;background:var(--green);border-radius:20px}.bar.goldbar>i{background:var(--gold)}.flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:20px 0}.node{background:#f2ecdf;border-radius:15px;padding:13px 15px;font-size:.55em;color:var(--green);font-weight:700;flex:1;text-align:center;min-width:110px}.arrow{color:var(--gold);font-size:1.2em}.foot{position:absolute;bottom:18px;left:68px;right:68px;display:flex;justify-content:space-between;font:10px 'Inconsolata';letter-spacing:.08em;color:#968b72}.starfield{position:absolute;right:-80px;top:-100px;width:520px;height:520px;opacity:.22;pointer-events:none}.orbit{fill:none;stroke:var(--gold);stroke-width:1}.dot{fill:var(--green)}.statrow{display:flex;gap:24px;margin-top:25px}.stat{border-left:2px solid var(--gold);padding-left:13px}.stat b{display:block;font:600 1.4em 'Alegreya';color:var(--green)}.stat span{font:10px 'Inconsolata';color:var(--muted);text-transform:uppercase}.timeline{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:25px}.phase{padding:14px;background:#f2ecdf;border-radius:14px;min-height:115px}.phase b{display:block;font:600 .85em 'Alegreya';color:var(--green);margin-bottom:8px}.phase span{font-size:.53em;color:var(--muted)}.status{font:500 10px 'Inconsolata';letter-spacing:.04em;text-transform:uppercase}.yes{color:#2f7340}.partial{color:#9b7418}.no{color:var(--red)}.quote{border-left:3px solid var(--gold);padding:4px 0 4px 20px;font:500 1.1em 'Alegreya';color:var(--green);line-height:1.3}.chart{display:flex;align-items:end;gap:13px;height:180px;padding:12px 5px 0;border-bottom:1px solid var(--line)}.chart .col{flex:1;display:flex;flex-direction:column;justify-content:end;align-items:center;height:100%;gap:8px}.chart .fill{width:65%;background:var(--green);border-radius:8px 8px 0 0;min-height:2px}.chart .fill.goldfill{background:var(--gold)}.chart label{font:10px 'Inconsolata';color:var(--muted)}.chart em{font:500 11px 'Inconsolata';font-style:normal;color:var(--green)}.pillrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.pill{font:11px 'Inconsolata';padding:7px 10px;background:#f0e8d8;border-radius:30px;color:var(--green)}.end{background:var(--deep)!important;color:var(--paper)!important}.end h1,.end h2,.end .lead{color:var(--paper)}.end p{color:#c3d0c8}.end .foot{color:#a4b9ad}
 .reveal .fragment{transition:all .65s cubic-bezier(.2,.8,.2,1)}.reveal .fragment.fade-up{transform:translateY(24px);opacity:0}.reveal .fragment.fade-up.visible{transform:translateY(0);opacity:1}.reveal .fragment.grow{transform:scale(.92);opacity:0}.reveal .fragment.grow.visible{transform:scale(1);opacity:1}
 @media(max-width:800px){.reveal .slides section{padding:28px 26px}.reveal{font-size:18px}.grid,.grid.three,.split{grid-template-columns:1fr}.timeline{grid-template-columns:repeat(2,1fr)}.foot{left:26px;right:26px}.starfield{width:300px}.statrow{gap:12px}}
 @media print{.reveal .slides section{background:var(--paper)!important}}
+
+:root{--paper:#eee3cb;--paper2:#e5d6b7;--ink:#29291f;--muted:#71644e;--green:#17483c;--deep:#102f29;--mint:#d6ddc9;--gold:#b88a3d;--line:#cbb995}
+html,body{background:#e9ddc4}
+body:before{content:"";position:fixed;inset:0;z-index:20;pointer-events:none;opacity:.19;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.34'/%3E%3C/svg%3E");mix-blend-mode:multiply}
+body:after{content:"";position:fixed;inset:-20%;z-index:0;pointer-events:none;background:radial-gradient(ellipse at 18% 22%,rgba(174,137,76,.19),transparent 26%),radial-gradient(ellipse at 82% 70%,rgba(23,72,60,.09),transparent 30%);animation:paperBreath 18s ease-in-out infinite alternate}
+@keyframes paperBreath{to{transform:translate3d(2%,-1.5%,0) scale(1.04);filter:hue-rotate(8deg)}}
+.reveal{font-family:'Alegreya',serif;color:var(--ink);font-size:26px;z-index:1}
+.reveal .slides{text-align:center}
+.reveal .slides section{align-items:center;text-align:center;padding:54px 90px;background:transparent;isolation:isolate}
+.reveal h1,.reveal h2,.reveal h3{font-family:'Alegreya',serif;font-weight:500;letter-spacing:-.025em}
+.reveal h1{font-size:3em}.reveal h2{font-size:2.05em;max-width:1000px}.reveal p{font-size:.78em}
+.kicker{font:500 12px 'Inconsolata';letter-spacing:.22em;color:#947442}
+.arabic,.word{font-family:'Aref Ruqaa',serif}.arabic{font-size:2.15em;line-height:1.65}.word{font-size:2.4em}
+.lead{font-family:'Alegreya';font-size:1.25em;max-width:880px;margin-inline:auto}
+.rule{margin:18px auto 24px;width:92px;height:2px}
+.panel{background:transparent;border-radius:0;border:0;border-top:1px solid rgba(133,107,66,.35);padding:17px 20px}
+.panel.dark{background:rgba(16,47,41,.94);border:1px solid rgba(184,138,61,.42);box-shadow:0 18px 60px rgba(31,45,34,.13);border-radius:2px}
+.grid{gap:25px}.grid.three{gap:22px}.split{gap:54px}.stack{gap:18px}
+.panel h3{font-size:1.15em}.panel p{font-size:.7em}
+.tag,.pill{border-radius:2px;letter-spacing:.1em}
+.stat{border:0;border-bottom:1px solid var(--gold);padding:0 0 8px}
+.statrow{justify-content:center;gap:38px}
+.metric{font-family:'Alegreya';font-weight:500;font-size:2.5em}
+.node{background:rgba(219,207,180,.42);border:1px solid rgba(133,107,66,.32);border-radius:2px;padding:20px 12px}
+.flow{justify-content:center;gap:14px}.timeline{gap:18px}
+.phase{background:transparent;border-radius:0;border-top:2px solid var(--gold);text-align:center}
+.quote{border:0;padding:0;font-size:1.35em;text-align:center}
+.starfield{opacity:.28;animation:slowOrbit 90s linear infinite}
+@keyframes slowOrbit{to{transform:rotate(360deg)}}
+.reveal .controls{color:var(--green)}.reveal .progress,.reveal .slide-number{display:none!important}
+.reveal .slides section:before{content:"";position:absolute;inset:20px;border:1px solid rgba(151,119,69,.15);pointer-events:none;z-index:-1}
+.reveal .slides section:after{content:"✳";position:absolute;right:6%;top:7%;font:30px 'Aref Ruqaa';color:rgba(155,119,59,.22);animation:sealFloat 9s ease-in-out infinite alternate;pointer-events:none}
+@keyframes sealFloat{to{transform:translateY(18px) rotate(24deg);opacity:.45}}
+.reveal .fragment{transition:all .9s cubic-bezier(.16,1,.3,1)}
+@media(max-width:800px){.reveal .slides section{padding:28px 24px}.split,.grid,.grid.three{grid-template-columns:1fr}.timeline{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
 <body>
@@ -28,16 +63,51 @@
 <div class="arabic" style="font-size:2.2em;margin:-4px 0 14px">جوهر</div>
 <div class="lead">Understand the Quran.<br>Word by word.</div>
 <div class="rule"></div><p>AI-powered Classical Arabic & Quranic learning platform</p>
-<div class="statrow"><div class="stat"><b>Meher Ali</b><span>FA23-BCS-059</span></div><div class="stat"><b>December 2026</b><span>Project review</span></div></div>
-<div class="foot"><span>JAW לשHAR · PROJECT PRESENTATION</span><span>01 / INTRODUCTION</span></div>
+<div class="statrow"><div class="stat"><b>Meher Ali</b><span>Frontend · FA23-BCS-059</span></div><div class="stat"><b>Hammad</b><span>Backend</span></div><div class="stat"><b>Mr. Babar Shahzad</b><span>Project Supervisor</span></div></div>
+
 </section>
 
+
 <section data-auto-animate data-transition="fade">
-<div class="kicker">01 · THE MOTIVATION</div><h2>Reading the words is only the beginning.</h2>
+<div class="kicker">BEFORE WE BEGIN · THE LANGUAGE</div><h1 data-id="linguistic-title">العَرَبِيَّة</h1>
+<div class="arabic" data-id="linguistic-word" style="font-size:3.2em">كَلِمَة</div>
+<p class="lead" data-id="linguistic-caption">Arabic is a language where the shape of a word carries meaning.</p><div class="rule"></div><p>To understand Jawhar, first meet the language it explores.</p></section>
+<section data-auto-animate data-transition="fade">
+<div class="kicker">01 · THE BUILDING BLOCK</div><h2 data-id="linguistic-title">A word is more than a sound.</h2>
+<div class="arabic" data-id="linguistic-word" style="font-size:3em">كَتَبَ</div>
+<p class="lead" data-id="linguistic-caption">“He wrote” — a word built from a root and a pattern.</p>
+<div class="flow" style="max-width:850px"><div class="node fragment fade-up">ك · ت · ب<br><small>ROOT · core idea</small></div><div class="arrow">+</div><div class="node fragment fade-up">فَعَلَ<br><small>PATTERN · word form</small></div><div class="arrow">→</div><div class="node fragment fade-up">كَتَبَ<br><small>MEANING · he wrote</small></div></div>
+<p class="small">The root connects a family of related words; the pattern shapes grammatical meaning.</p></section>
+<section data-auto-animate data-transition="fade">
+<div class="kicker">02 · SARF · الصَّرْف</div><h2 data-id="linguistic-title">How does a word change?</h2>
+<div class="arabic" data-id="linguistic-word" style="font-size:2.8em">كَتَبَ ← كَاتِب ← مَكْتُوب</div>
+<p class="lead" data-id="linguistic-caption">Sarf studies the internal structure and formation of words.</p>
+<div class="flow" style="max-width:900px"><div class="node">كَتَبَ<br><small>he wrote</small></div><div class="arrow">→</div><div class="node">كَاتِب<br><small>writer</small></div><div class="arrow">→</div><div class="node">مَكْتُوب<br><small>written</small></div></div>
+<p class="lead">One root. Different forms. Related meanings.</p></section>
+<section data-auto-animate data-transition="fade">
+<div class="kicker">03 · NAHW · النَّحْو</div><h2 data-id="linguistic-title">How do words work together?</h2>
+<div class="arabic" data-id="linguistic-word" style="font-size:2.7em">كَتَبَ الطَّالِبُ الدَّرْسَ</div>
+<p class="lead" data-id="linguistic-caption">Nahw studies the role of each word in a sentence and how words relate.</p>
+<div class="grid three" style="max-width:930px"><div class="panel"><div class="word">كَتَبَ</div><h3>The action</h3><p>Verb · فعل</p></div><div class="panel"><div class="word">الطَّالِبُ</div><h3>Who wrote?</h3><p>Subject · فاعل</p></div><div class="panel"><div class="word">الدَّرْسَ</div><h3>What was written?</h3><p>Object · مفعول به</p></div></div></section>
+<section data-auto-animate data-transition="fade">
+<div class="kicker">04 · CLASSICAL & MODERN ARABIC</div><h2 data-id="linguistic-title">One language. Different registers.</h2>
+<div class="arabic" data-id="linguistic-word" style="font-size:2.6em">الفُصْحَى</div>
+<p class="lead" data-id="linguistic-caption">Modern Standard Arabic and Classical Arabic share a deep grammatical heritage, but differ in usage, vocabulary and historical context.</p>
+<div class="split" style="max-width:930px;text-align:center"><div><h3>Modern Standard Arabic</h3><p>Used in contemporary education, news, formal writing and public communication.</p><div class="tag">MODERN CONTEXTS</div></div><div><h3>Classical Arabic</h3><p>The language of the Quran and classical literature, with historical forms and rich rhetorical traditions.</p><div class="tag goldtag">CLASSICAL SOURCES</div></div></div>
+<p class="small">They are closely related varieties, not two unrelated languages. Quranic Arabic has its own textual and linguistic context.</p></section>
+<section data-auto-animate data-transition="fade">
+<div class="kicker">05 · WHY THIS MATTERS</div><h2 data-id="linguistic-title">A translation gives the meaning.<br>Language reveals the construction.</h2>
+<div class="arabic" data-id="linguistic-word" style="font-size:2.5em">إِيَّاكَ نَعْبُدُ</div>
+<p class="lead" data-id="linguistic-caption">Why does the object come before the verb? What does that order contribute?</p>
+<div class="flow" style="max-width:900px"><div class="node">Sarf<br><small>What is this word?</small></div><div class="arrow">+</div><div class="node">Nahw<br><small>What is its role here?</small></div><div class="arrow">→</div><div class="node">Understanding<br><small>How does the sentence work?</small></div></div>
+<p>This is the space Jawhar is designed to help learners explore.</p></section>
+
+<section data-auto-animate data-transition="fade">
+<div class="kicker">06 · THE MOTIVATION</div><h2>Reading the words is only the beginning.</h2>
 <div class="rule"></div><div class="split">
 <div><div class="quote">A translation can tell us what a verse says. Grammar helps us see how its meaning is built.</div><p style="margin-top:22px">For non-native Arabic speakers, the linguistic structure of Quranic Arabic can remain out of reach—even when the text itself is familiar.</p></div>
 <div class="stack"><div class="panel"><h3>Fragmented learning</h3><p>Reading, morphology, syntax and vocabulary practice often live in separate tools.</p></div><div class="panel"><h3>Research tools ≠ learner tools</h3><p>Powerful corpora and NLP systems are not designed as guided learning experiences.</p></div><div class="panel"><h3>Limited personal guidance</h3><p>Consistent access to a teacher for every word and grammatical question is difficult.</p></div></div>
-</div><div class="foot"><span>THE PROBLEM</span><span>02</span></div>
+</div>
 </section>
 
 <section data-auto-animate data-transition="slide">
@@ -48,7 +118,7 @@
 <div class="panel fragment fade-up"><div class="tag">03 · TUTOR</div><div class="word">لِمَاذَا؟</div><h3>AI guidance</h3><p>Ask questions grounded in retrieved Quranic references.</p></div>
 <div class="panel fragment fade-up"><div class="tag">04 · PRACTICE</div><div class="word">مُرَاجَعَة</div><h3>Vocabulary & learning</h3><p>Remember words through spaced repetition and structured lessons.</p></div>
 <div class="panel dark" style="grid-column:span 2"><h3 style="color:#f6e9c7">The core principle</h3><p>Analysis should not end at an answer. It should become a step in a learner's progress.</p></div>
-</div><div class="foot"><span>THE SOLUTION</span><span>03</span></div>
+</div>
 </section>
 
 <section data-auto-animate data-transition="convex">
@@ -57,35 +127,35 @@
 <div class="node">Quranic verse<br><small>Verified corpus</small></div><div class="arrow">→</div><div class="node">Word analysis<br><small>Sarf + Nahw</small></div><div class="arrow">→</div><div class="node">Tutor dialogue<br><small>Grounded context</small></div><div class="arrow">→</div><div class="node">Learning activity<br><small>Lesson + SRS</small></div>
 </div>
 <div class="panel dark"><div class="arabic" style="color:#f4e8ce;text-align:center;font-size:1.65em">إِيَّاكَ نَعْبُدُ</div><p style="text-align:center">A learner can inspect the word, understand its grammatical role, ask why it appears first, then save vocabulary for review.</p></div>
-<div class="foot"><span>LEARNING FLOW</span><span>04</span></div>
+
 </section>
 
 <section data-auto-animate data-transition="fade">
 <div class="kicker">04 · DATA FOUNDATION</div><h2>Accuracy starts with the source.</h2>
 <div class="split"><div><div class="metric">6,236</div><div class="metric-label">Quranic verses ingested</div><div class="metric" style="margin-top:25px">77,429</div><div class="metric-label">Word records with morphology / annotation</div><p style="margin-top:22px">The corpus is ingested locally and queried through the backend. The implementation preserves source text and annotations rather than generating them.</p></div>
 <div class="stack"><div class="panel"><h3>Quranic Arabic Corpus / EQTB</h3><p>Word-level morphological and syntactic annotations used as the reference layer.</p></div><div class="panel"><h3>Tanzil Quran text</h3><p>Quran metadata includes Juz, Hizb and page boundaries; attribution is retained.</p></div><div class="panel"><h3>Corpus-first rule</h3><p>Known Quranic text resolves to stored annotations first. Unknown or ambiguous references fail explicitly.</p></div></div></div>
-<div class="foot"><span>DATA & TRUST</span><span>05</span></div>
+
 </section>
 
 <section data-auto-animate data-transition="slide">
 <div class="kicker">05 · SARF ENGINE</div><h2>What is inside a word?</h2>
 <div class="split"><div><div class="word" style="font-size:3em">كَتَبَ</div><div class="pillrow"><span class="pill">ROOT · ك ت ب</span><span class="pill">FORM · I</span><span class="pill">POS · VERB</span></div><p style="margin-top:20px">The morphology module exposes word-level information, root lookup, verb-form identification, conjugation for supported sound roots and root concordance.</p><div class="tag goldtag">CAMeL Tools · BERT disambiguation</div></div>
 <div class="panel"><h3>Evaluation: root extraction</h3><p>Best pipeline on sampled even-surah test splits (1,000 words; train-split corpus remap):</p><div class="metric" style="margin:18px 0 4px">90.8–94.3%</div><div class="metric-label">Rooted-word accuracy · three seeds</div><div class="bar" style="margin-top:16px"><i style="width:94.3%"></i></div><p class="small">Held-out Surahs 100–114: 87.1% (202/232 rooted words), below the 90% target.</p><div class="tag goldtag">Corpus-assisted pipeline metric</div></div></div>
-<div class="foot"><span>SARF · MEASURED, WITH LIMITATIONS</span><span>06</span></div>
+
 </section>
 
 <section data-auto-animate data-transition="convex">
 <div class="kicker">06 · NAHW ENGINE</div><h2>How do words relate?</h2>
 <div class="split"><div><div class="arabic" style="font-size:1.55em">إِنَّا نَحْنُ نُحْيِي الْمَوْتَىٰ</div><p>Jawhar displays grammatical roles and dependency structure alongside the verse, with word-level detail and cross-verse head references.</p><div class="pillrow"><span class="pill">ROLE LABELS</span><span class="pill">I'RAB</span><span class="pill">DEPENDENCY HEADS</span></div></div>
 <div class="stack"><div class="panel"><h3>Corpus annotations</h3><p>77,429/77,429 word annotations backfilled. 98.97% map to a specific role key (35 keys); remaining rare labels are marked other.</p></div><div class="panel"><h3>Free-text parsing</h3><p>CamelParser2.0 sidecar is integrated for non-corpus text. Machine output is labelled separately from corpus gold.</p></div><div class="panel dark"><h3 style="color:#f6e9c7">Evaluation status</h3><p>Parser role-accuracy baseline is NOT MEASURED yet. A working evaluator and fake-adapter tests exist; no real accuracy score is claimed.</p></div></div></div>
-<div class="foot"><span>NAHW · CORPUS VS MACHINE PARSING</span><span>07</span></div>
+
 </section>
 
 <section data-auto-animate data-transition="fade">
 <div class="kicker">07 · AI TUTOR</div><h2>A tutor that knows its boundaries.</h2>
 <div class="split"><div class="panel dark"><div class="tag goldtag">GEMINI · 3.5 FLASH-LITE</div><h3 style="color:#f6e9c7;margin-top:18px">Ask about grammar.<br>Get a grounded answer.</h3><p>Responses are supported by retrieved Quranic context and citations. The tutor is designed for Classical Arabic learning—not religious rulings.</p><div class="arabic" style="color:#f4e8ce;font-size:1.5em;margin-top:20px">مَا إِعْرَابُ هَذِهِ الْكَلِمَةِ؟</div></div>
 <div><div class="metric">29 / 30</div><div class="metric-label">Mechanical checks passed · 30-question smoke evaluation</div><div class="bar" style="margin:15px 0 8px"><i style="width:96.67%"></i></div><p>10 vocabulary questions: 10/10. 10 Nahw questions: 9/10. 10 boundary / refusal questions: 10/10.</p><p class="small">These are mechanical checks (citation existence, Quranic-text fidelity and refusal behavior), not an expert-rated answer-accuracy score. One Nahw response included Arabic text absent from the corpus.</p><div class="tag goldtag">Smoke evaluation · 1 Dec 2026</div></div></div>
-<div class="foot"><span>AI TUTOR · GROUNDED GENERATION</span><span>08</span></div>
+
 </section>
 
 <section data-auto-animate data-transition="slide">
@@ -94,7 +164,7 @@
 <div class="panel"><h3>Adaptive learning path</h3><p>300 corpus-derived root lessons ranked by occurrence. Beginner / intermediate / advanced bands; prerequisites unlock lessons sequentially.</p><div class="statrow"><div class="stat"><b>300</b><span>Seeded lessons</span></div><div class="stat"><b>83.5%</b><span>Rooted word-token coverage</span></div></div></div>
 <div class="panel"><h3>Spaced repetition</h3><p>SM-2 variant schedules reviews. Users can create decks, rate recall, suspend cards and undo a review.</p><div class="statrow"><div class="stat"><b>50</b><span>Starter deck cards</span></div><div class="stat"><b>9</b><span>Achievement badges</span></div></div></div>
 <div class="panel dark" style="grid-column:span 2"><h3 style="color:#f6e9c7">Progress is more than a streak.</h3><p>XP ledger · daily challenge · weekly and all-time leaderboard · lesson quizzes · weak-answer cards · progress history</p></div>
-</div><div class="foot"><span>PERSONALISATION & PRACTICE</span><span>09</span></div>
+</div>
 </section>
 
 <section data-auto-animate data-transition="convex">
@@ -106,7 +176,7 @@
 <div class="panel"><h3>Data layer</h3><p>PostgreSQL / SQLite · corpus tables · user progress · optional Redis cache</p></div>
 </div>
 <p style="margin-top:15px">Current deployment path: Render backend + Supabase PostgreSQL. Local development remains supported.</p>
-<div class="foot"><span>TECHNICAL ARCHITECTURE</span><span>10</span></div>
+
 </section>
 
 <section data-auto-animate data-transition="fade">
@@ -118,7 +188,7 @@
 <div class="panel"><div class="tag">SYNTAX</div><h3>CamelParser2.0</h3><p>MLE + CATiB dependency parsing sidecar.</p></div>
 <div class="panel"><div class="tag">LLM</div><h3>Gemini API</h3><p>Grounded tutor responses and streaming chat.</p></div>
 <div class="panel"><div class="tag">DATA / HOSTING</div><h3>Postgres · Supabase · Render</h3><p>Persistent data and low-cost deployment route.</p></div>
-</div><div class="foot"><span>IMPLEMENTATION STACK</span><span>11</span></div>
+</div>
 </section>
 
 <section data-auto-animate data-transition="slide">
@@ -132,7 +202,7 @@
 <div class="panel"><h3>Nahw benchmark</h3><p>Evaluation harness validates alignment and scoring. Real parser accuracy has not yet been measured.</p><span class="status no">○ Not measured</span></div>
 <div class="panel"><h3>User study</h3><p>Planned learning-outcome study is not represented as completed evidence in current records.</p><span class="status no">○ Pending</span></div>
 </div></div>
-<div class="foot"><span>EVIDENCE, NOT ASSUMPTIONS</span><span>12</span></div>
+
 </section>
 
 <section data-auto-animate data-transition="convex">
@@ -141,7 +211,7 @@
 <div class="panel"><h3><span class="status yes">IMPLEMENTED</span></h3><ul><li>Quran corpus browser and metadata</li><li>Sarf analysis and conjugation for supported roots</li><li>Corpus-backed Nahw annotations</li><li>AI Tutor chat and citation grounding</li><li>SRS decks, reviews and progress</li><li>Learning path, quizzes and gamification</li><li>Admin read views and in-app notifications</li></ul></div>
 <div class="panel"><h3><span class="status partial">IN PROGRESS / DEFERRED</span></h3><ul><li>Real Nahw parser accuracy benchmark</li><li>Native expert review of linguistic output</li><li>Held-out Sarf accuracy improvement</li><li>User learning-outcome study</li><li>Production hardening and broader deployment</li><li>Farasa artifacts / license constraints</li></ul></div>
 </div><p class="small">The original proposal described a broader target. This review distinguishes delivered functionality from deferred evaluation and future scope.</p>
-<div class="foot"><span>PROJECT STATUS</span><span>13</span></div>
+
 </section>
 
 <section data-auto-animate data-transition="fade">
@@ -153,20 +223,20 @@
 <div class="phase"><b>04 · Release readiness</b><span>Stabilise deployment, security, onboarding, documentation and final demo.</span></div>
 </div>
 <div class="panel dark" style="margin-top:22px"><h3 style="color:#f6e9c7">The research question going forward</h3><p>Can linguistic analysis, presented as a guided and verifiable learning experience, help non-native speakers build a deeper understanding of Quranic Arabic?</p></div>
-<div class="foot"><span>ROADMAP</span><span>14</span></div>
+
 </section>
 
 <section data-auto-animate data-transition="zoom" class="end">
 <div class="kicker" style="color:#e2bd66">JAWHAR · جوهر</div><h1 style="font-size:3em">Understand more<br>than the translation.</h1>
 <div class="arabic" style="color:#f4e8ce;font-size:2.1em;margin:12px 0">كَلِمَةً بِكَلِمَةٍ</div>
 <div class="rule"></div><p class="lead">Thank you.</p><p>Questions & discussion</p>
-<div class="foot"><span>MEHER ALI · COMSATS ATTOCK</span><span>15 · END</span></div>
+
 </section>
 </div></div>
 <script src="https://cdn.jsdelivr.net/npm/reveal.js@5.2.1/dist/reveal.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
 <script>
-Reveal.initialize({hash:true,slideNumber:'c/t',controls:true,progress:true,center:false,transition:'fade',transitionSpeed:'slow',backgroundTransition:'fade',navigationMode:'linear',keyboard:true,overview:true,autoAnimateDuration:1.15,autoAnimateEasing:'ease-in-out',width:1280,height:720,margin:0.02});
+Reveal.initialize({hash:true,slideNumber:false,controls:true,progress:false,center:false,transition:'fade',transitionSpeed:'slow',backgroundTransition:'fade',navigationMode:'linear',keyboard:true,overview:true,autoAnimateDuration:1.15,autoAnimateEasing:'ease-in-out',width:1280,height:720,margin:0.02});
 function animateSlide(){if(!window.gsap)return;const s=Reveal.getCurrentSlide();if(!s)return;gsap.fromTo(s.querySelectorAll('.kicker,h1,h2,.lead,.panel,.node,.metric,.arabic'),{y:18,opacity:0},{y:0,opacity:1,duration:.72,stagger:.045,ease:'power3.out',clearProps:'transform'});}
 Reveal.on('ready',animateSlide);Reveal.on('slidechanged',animateSlide);
 document.addEventListener('keydown',e=>{if(e.key==='f')Reveal.togglePause();});
