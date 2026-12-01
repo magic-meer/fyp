@@ -16,7 +16,7 @@ object AppState {
     val api = ApiClient()
     var galleryEnabled: Boolean = false
     var themeMode by mutableStateOf(ThemeMode.System)
-    var isUsingLocalBackend by mutableStateOf(true)
+    var isUsingLocalBackend by mutableStateOf(false)
     var isGuestMode by mutableStateOf(false)
 
     fun isLoggedIn(): Boolean = Session.accessToken != null

@@ -121,13 +121,13 @@ Render free web services spin down after 15 minutes of inactivity. The checked-i
 
 ## Step 6: Connect the frontend
 
-The KMP client probes the local backend first and falls back to the Render URL in `shared/src/data/api/ApiClient.kt`:
+All Kotlin targets use `RENDER_API_BASE_URL` in `shared/src/data/api/ApiClient.kt`:
 
 ```kotlin
 val RENDER_API_BASE_URL: String = "https://fyp-obss.onrender.com"
 ```
 
-If your Render URL changes, update that constant and rebuild. Keep `defaultApiBaseUrl()` pointing at localhost so local development still works.
+`ApiClient` uses this URL by default and `resolveBaseUrl()` keeps it; it no longer probes a local backend. If your Render URL changes, update that constant and rebuild.
 
 Rebuild the desktop app:
 ```bash
