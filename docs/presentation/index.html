@@ -20,7 +20,7 @@
 </head>
 <body>
 <div class="reveal"><div class="slides">
-<section data-transition="zoom" data-background-color="#fbf7ee">
+<section data-auto-animate data-transition="zoom" data-background-color="#fbf7ee">
 <svg class="starfield" viewBox="0 0 500 500"><circle class="orbit" cx="250" cy="250" r="180"/><circle class="orbit" cx="250" cy="250" r="135"/><path class="orbit" d="M250 20 L300 200 L480 250 L300 300 L250 480 L200 300 L20 250 L200 200Z"/><path class="orbit" d="M120 120L380 380M380 120L120 380"/><circle class="dot" cx="250" cy="250" r="5"/></svg>
 <div class="kicker">COMSATS University Islamabad · Attock Campus</div>
 <div class="tag goldtag">FINAL YEAR PROJECT · 7TH SEMESTER</div>
@@ -32,7 +32,7 @@
 <div class="foot"><span>JAW לשHAR · PROJECT PRESENTATION</span><span>01 / INTRODUCTION</span></div>
 </section>
 
-<section data-transition="fade">
+<section data-auto-animate data-transition="fade">
 <div class="kicker">01 · THE MOTIVATION</div><h2>Reading the words is only the beginning.</h2>
 <div class="rule"></div><div class="split">
 <div><div class="quote">A translation can tell us what a verse says. Grammar helps us see how its meaning is built.</div><p style="margin-top:22px">For non-native Arabic speakers, the linguistic structure of Quranic Arabic can remain out of reach—even when the text itself is familiar.</p></div>
@@ -40,7 +40,7 @@
 </div><div class="foot"><span>THE PROBLEM</span><span>02</span></div>
 </section>
 
-<section data-transition="slide">
+<section data-auto-animate data-transition="slide">
 <div class="kicker">02 · THE IDEA</div><h2>One learning journey. Four connected lenses.</h2><p class="lead">Jawhar brings Quranic text, linguistic analysis and guided practice into one learning environment.</p>
 <div class="grid three">
 <div class="panel fragment fade-up"><div class="tag">01 · SARF</div><div class="word">كَتَبَ</div><h3>Morphology</h3><p>Explore roots, patterns, forms and word families.</p></div>
@@ -51,7 +51,7 @@
 </div><div class="foot"><span>THE SOLUTION</span><span>03</span></div>
 </section>
 
-<section data-transition="convex">
+<section data-auto-animate data-transition="convex">
 <div class="kicker">03 · THE EXPERIENCE</div><h2>From a verse to understanding.</h2><p>One connected flow moves from authentic source text to analysis, explanation and practice.</p>
 <div class="flow">
 <div class="node">Quranic verse<br><small>Verified corpus</small></div><div class="arrow">→</div><div class="node">Word analysis<br><small>Sarf + Nahw</small></div><div class="arrow">→</div><div class="node">Tutor dialogue<br><small>Grounded context</small></div><div class="arrow">→</div><div class="node">Learning activity<br><small>Lesson + SRS</small></div>
@@ -60,35 +60,35 @@
 <div class="foot"><span>LEARNING FLOW</span><span>04</span></div>
 </section>
 
-<section data-transition="fade">
+<section data-auto-animate data-transition="fade">
 <div class="kicker">04 · DATA FOUNDATION</div><h2>Accuracy starts with the source.</h2>
 <div class="split"><div><div class="metric">6,236</div><div class="metric-label">Quranic verses ingested</div><div class="metric" style="margin-top:25px">77,429</div><div class="metric-label">Word records with morphology / annotation</div><p style="margin-top:22px">The corpus is ingested locally and queried through the backend. The implementation preserves source text and annotations rather than generating them.</p></div>
 <div class="stack"><div class="panel"><h3>Quranic Arabic Corpus / EQTB</h3><p>Word-level morphological and syntactic annotations used as the reference layer.</p></div><div class="panel"><h3>Tanzil Quran text</h3><p>Quran metadata includes Juz, Hizb and page boundaries; attribution is retained.</p></div><div class="panel"><h3>Corpus-first rule</h3><p>Known Quranic text resolves to stored annotations first. Unknown or ambiguous references fail explicitly.</p></div></div></div>
 <div class="foot"><span>DATA & TRUST</span><span>05</span></div>
 </section>
 
-<section data-transition="slide">
+<section data-auto-animate data-transition="slide">
 <div class="kicker">05 · SARF ENGINE</div><h2>What is inside a word?</h2>
 <div class="split"><div><div class="word" style="font-size:3em">كَتَبَ</div><div class="pillrow"><span class="pill">ROOT · ك ت ب</span><span class="pill">FORM · I</span><span class="pill">POS · VERB</span></div><p style="margin-top:20px">The morphology module exposes word-level information, root lookup, verb-form identification, conjugation for supported sound roots and root concordance.</p><div class="tag goldtag">CAMeL Tools · BERT disambiguation</div></div>
 <div class="panel"><h3>Evaluation: root extraction</h3><p>Best pipeline on sampled even-surah test splits (1,000 words; train-split corpus remap):</p><div class="metric" style="margin:18px 0 4px">90.8–94.3%</div><div class="metric-label">Rooted-word accuracy · three seeds</div><div class="bar" style="margin-top:16px"><i style="width:94.3%"></i></div><p class="small">Held-out Surahs 100–114: 87.1% (202/232 rooted words), below the 90% target.</p><div class="tag goldtag">Corpus-assisted pipeline metric</div></div></div>
 <div class="foot"><span>SARF · MEASURED, WITH LIMITATIONS</span><span>06</span></div>
 </section>
 
-<section data-transition="convex">
+<section data-auto-animate data-transition="convex">
 <div class="kicker">06 · NAHW ENGINE</div><h2>How do words relate?</h2>
 <div class="split"><div><div class="arabic" style="font-size:1.55em">إِنَّا نَحْنُ نُحْيِي الْمَوْتَىٰ</div><p>Jawhar displays grammatical roles and dependency structure alongside the verse, with word-level detail and cross-verse head references.</p><div class="pillrow"><span class="pill">ROLE LABELS</span><span class="pill">I'RAB</span><span class="pill">DEPENDENCY HEADS</span></div></div>
 <div class="stack"><div class="panel"><h3>Corpus annotations</h3><p>77,429/77,429 word annotations backfilled. 98.97% map to a specific role key (35 keys); remaining rare labels are marked other.</p></div><div class="panel"><h3>Free-text parsing</h3><p>CamelParser2.0 sidecar is integrated for non-corpus text. Machine output is labelled separately from corpus gold.</p></div><div class="panel dark"><h3 style="color:#f6e9c7">Evaluation status</h3><p>Parser role-accuracy baseline is NOT MEASURED yet. A working evaluator and fake-adapter tests exist; no real accuracy score is claimed.</p></div></div></div>
 <div class="foot"><span>NAHW · CORPUS VS MACHINE PARSING</span><span>07</span></div>
 </section>
 
-<section data-transition="fade">
+<section data-auto-animate data-transition="fade">
 <div class="kicker">07 · AI TUTOR</div><h2>A tutor that knows its boundaries.</h2>
 <div class="split"><div class="panel dark"><div class="tag goldtag">GEMINI · 3.5 FLASH-LITE</div><h3 style="color:#f6e9c7;margin-top:18px">Ask about grammar.<br>Get a grounded answer.</h3><p>Responses are supported by retrieved Quranic context and citations. The tutor is designed for Classical Arabic learning—not religious rulings.</p><div class="arabic" style="color:#f4e8ce;font-size:1.5em;margin-top:20px">مَا إِعْرَابُ هَذِهِ الْكَلِمَةِ؟</div></div>
 <div><div class="metric">29 / 30</div><div class="metric-label">Mechanical checks passed · 30-question smoke evaluation</div><div class="bar" style="margin:15px 0 8px"><i style="width:96.67%"></i></div><p>10 vocabulary questions: 10/10. 10 Nahw questions: 9/10. 10 boundary / refusal questions: 10/10.</p><p class="small">These are mechanical checks (citation existence, Quranic-text fidelity and refusal behavior), not an expert-rated answer-accuracy score. One Nahw response included Arabic text absent from the corpus.</p><div class="tag goldtag">Smoke evaluation · 1 Dec 2026</div></div></div>
 <div class="foot"><span>AI TUTOR · GROUNDED GENERATION</span><span>08</span></div>
 </section>
 
-<section data-transition="slide">
+<section data-auto-animate data-transition="slide">
 <div class="kicker">08 · LEARNING & RETENTION</div><h2>Turn discovery into a habit.</h2>
 <div class="grid">
 <div class="panel"><h3>Adaptive learning path</h3><p>300 corpus-derived root lessons ranked by occurrence. Beginner / intermediate / advanced bands; prerequisites unlock lessons sequentially.</p><div class="statrow"><div class="stat"><b>300</b><span>Seeded lessons</span></div><div class="stat"><b>83.5%</b><span>Rooted word-token coverage</span></div></div></div>
@@ -97,7 +97,7 @@
 </div><div class="foot"><span>PERSONALISATION & PRACTICE</span><span>09</span></div>
 </section>
 
-<section data-transition="convex">
+<section data-auto-animate data-transition="convex">
 <div class="kicker">09 · SYSTEM ARCHITECTURE</div><h2>A modular client, a focused API.</h2>
 <div class="flow" style="margin-top:24px"><div class="node">Android / Desktop<br><small>Kotlin Multiplatform</small></div><div class="arrow">↔</div><div class="node">Ktor API client<br><small>Shared DTOs</small></div><div class="arrow">↔</div><div class="node">FastAPI<br><small>REST + SSE</small></div></div>
 <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:10px">
@@ -109,7 +109,7 @@
 <div class="foot"><span>TECHNICAL ARCHITECTURE</span><span>10</span></div>
 </section>
 
-<section data-transition="fade">
+<section data-auto-animate data-transition="fade">
 <div class="kicker">10 · TECHNOLOGY CHOICES</div><h2>Built for a shared, maintainable product.</h2>
 <div class="grid three">
 <div class="panel"><div class="tag">CLIENT</div><h3>Kotlin Multiplatform</h3><p>Compose Multiplatform UI, shared networking and models.</p></div>
@@ -121,7 +121,7 @@
 </div><div class="foot"><span>IMPLEMENTATION STACK</span><span>11</span></div>
 </section>
 
-<section data-transition="slide">
+<section data-auto-animate data-transition="slide">
 <div class="kicker">11 · ENGINEERING & VALIDATION</div><h2>What has been verified?</h2>
 <div class="split"><div class="stack">
 <div class="panel"><h3>Corpus integrity</h3><p>6,236 verses; 77,429 word records; 77,429 annotation rows; ingestion mismatch checks recorded.</p><span class="status yes">✓ Verified ingestion</span></div>
@@ -135,7 +135,7 @@
 <div class="foot"><span>EVIDENCE, NOT ASSUMPTIONS</span><span>12</span></div>
 </section>
 
-<section data-transition="convex">
+<section data-auto-animate data-transition="convex">
 <div class="kicker">12 · CURRENT DELIVERY</div><h2>Implemented foundation. Honest remaining work.</h2>
 <div class="grid">
 <div class="panel"><h3><span class="status yes">IMPLEMENTED</span></h3><ul><li>Quran corpus browser and metadata</li><li>Sarf analysis and conjugation for supported roots</li><li>Corpus-backed Nahw annotations</li><li>AI Tutor chat and citation grounding</li><li>SRS decks, reviews and progress</li><li>Learning path, quizzes and gamification</li><li>Admin read views and in-app notifications</li></ul></div>
@@ -144,7 +144,7 @@
 <div class="foot"><span>PROJECT STATUS</span><span>13</span></div>
 </section>
 
-<section data-transition="fade">
+<section data-auto-animate data-transition="fade">
 <div class="kicker">13 · NEXT STEPS</div><h2>From a working system to a defensible learning product.</h2>
 <div class="timeline">
 <div class="phase"><b>01 · Linguistic validation</b><span>Run real Nahw benchmark on adequate hardware; review outputs with an Arabic expert.</span></div>
@@ -156,7 +156,7 @@
 <div class="foot"><span>ROADMAP</span><span>14</span></div>
 </section>
 
-<section data-transition="zoom" class="end">
+<section data-auto-animate data-transition="zoom" class="end">
 <div class="kicker" style="color:#e2bd66">JAWHAR · جوهر</div><h1 style="font-size:3em">Understand more<br>than the translation.</h1>
 <div class="arabic" style="color:#f4e8ce;font-size:2.1em;margin:12px 0">كَلِمَةً بِكَلِمَةٍ</div>
 <div class="rule"></div><p class="lead">Thank you.</p><p>Questions & discussion</p>
