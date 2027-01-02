@@ -17,6 +17,20 @@ class RegisterRequest(BaseModel):
     level: Level = "beginner"
 
 
+class ForgotPasswordRequest(BaseModel):
+    email: EmailStr
+
+
+class ResetPasswordRequest(BaseModel):
+    email: EmailStr
+    code: str = Field(..., pattern=r"^\d{6}$")
+    new_password: str = Field(..., min_length=8, max_length=128)
+
+
+class DeleteAccountRequest(BaseModel):
+    password: str = Field(..., max_length=128)
+
+
 class LoginRequest(BaseModel):
     email: EmailStr
     password: str

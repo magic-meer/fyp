@@ -4,9 +4,10 @@ from bisect import bisect_right
 from typing import cast
 
 from fastapi import HTTPException, status
-from sqlalchemy import func, or_, select
+from sqlalchemy import ColumnElement, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import selectinload
+from sqlalchemy.orm import InstrumentedAttribute, joinedload, selectinload
+from sqlalchemy.orm.attributes import set_committed_value
 
 from app.core.logging import get_logger
 from app.db.quran_metadata import JUZ_STARTS
@@ -16,6 +17,10 @@ from app.schemas.quran import JuzSummaryItem, SearchMatchItem
 from app.services.morphology_service import normalize_arabic
 
 logger = get_logger("services.quran")
+
+# The only vowel marks that occur in the Imlaei text.
+IMLAEI_MARKS = "\u064b\u064c\u064d\u064e\u064f\u0650\u0651\u0652\u0670"
+LETTER_VARIANTS = (("إأآٱ", "ا"), ("ة", "ه"), ("ى", "ي"))
 
 
 def _is_arabic(text: str) -> bool:
@@ -37,6 +42,21 @@ def _previous_verse(surah_number: int, ayah_number: int) -> tuple[int, int]:
     if previous < 1:
         return 1, 1
     return previous, counts[previous]
+
+
+def _text_match(column: InstrumentedAttribute[str | None], query: str) -> ColumnElement[bool]:
+    return column.icontains(query, autoescape=True)
+
+
+def _arabic_match(query: str) -> ColumnElement[bool]:
+    """Compare the spelling the way normalize_arabic does, inside the database."""
+    text: ColumnElement[str] = func.coalesce(Verse.text_imlaei, "")
+    for mark in IMLAEI_MARKS:
+        text = func.replace(text, mark, "")
+    for letters, plain in LETTER_VARIANTS:
+        for letter in letters:
+            text = func.replace(text, letter, plain)
+    return text.contains(normalize_arabic(query), autoescape=True)
 
 
 class QuranService:
@@ -73,6 +93,7 @@ class QuranService:
         page_number: int | None = None,
         page: int = 1,
         page_size: int = 20,
+        include_features: bool = True,
     ) -> tuple[list[Verse], int]:
         logger.debug(
             "Listing verses filter: surah_id=%s juz_number=%s page_number=%s page=%d page_size=%d",
@@ -83,7 +104,7 @@ class QuranService:
             page_size,
         )
 
-        base_stmt = select(Verse)
+        base_stmt = select(Verse, func.count().over())
         count_stmt = select(func.count(Verse.id))
 
         if surah_id is not None:
@@ -98,23 +119,27 @@ class QuranService:
             base_stmt = base_stmt.where(Verse.page_number == page_number)
             count_stmt = count_stmt.where(Verse.page_number == page_number)
 
-        total_res = await self.db.execute(count_stmt)
-        total = total_res.scalar_one()
-
+        words = selectinload(Verse.words)
+        if not include_features:
+            words = words.defer(Word.features_json)
         offset = (page - 1) * page_size
         stmt = (
-            base_stmt.options(selectinload(Verse.words))
+            base_stmt.options(words, joinedload(Verse.surah))
             .order_by(Verse.surah_id.asc(), Verse.ayah_number.asc())
             .offset(offset)
             .limit(page_size)
         )
 
-        result = await self.db.execute(stmt)
-        verses = list(result.scalars().all())
+        rows = (await self.db.execute(stmt)).all()
+        verses = [verse for verse, _ in rows]
+        total = rows[0][1] if rows else (await self.db.execute(count_stmt)).scalar_one()
 
         # Sort words in memory to ensure position order
         for v in verses:
             v.words.sort(key=lambda w: w.position)
+            if not include_features:
+                for word in v.words:
+                    set_committed_value(word, "features_json", None)
 
         logger.debug("Retrieved %d verses out of %d total", len(verses), total)
         return verses, total
@@ -239,56 +264,50 @@ class QuranService:
         logger.info("Performing Quran search for query=%r page=%d page_size=%d", clean_q, page, page_size)
 
         if _is_arabic(clean_q):
-            items = await self._search_arabic(clean_q)
+            field, matches = "text_imlaei", _arabic_match(clean_q)
         elif _is_latin(clean_q):
-            items = await self._search_translation(clean_q, field="translation_en")
+            field, matches = "translation_en", _text_match(Verse.translation_en, clean_q)
         else:
-            items = await self._search_translation(clean_q, field="translation_ur")
+            field, matches = "translation_ur", _text_match(Verse.translation_ur, clean_q)
 
-        total = len(items)
-        page_items = items[(page - 1) * page_size : page * page_size]
-        logger.info("Found %d search matches for query=%r", total, clean_q)
-        return page_items, total
-
-    async def _search_arabic(self, query: str) -> list[SearchMatchItem]:
-        nq = normalize_arabic(query)
-        stmt = select(Verse, Surah).join(Surah, Verse.surah_id == Surah.id).order_by(Verse.surah_id.asc(), Verse.ayah_number.asc())
-        rows = (await self.db.execute(stmt)).all()
-        out = []
-        for verse, surah in rows:
-            if verse.text_imlaei and nq in normalize_arabic(verse.text_imlaei):
-                out.append(
-                    SearchMatchItem(
-                        surah_number=surah.number,
-                        surah_name_english=surah.name_english,
-                        ayah_number=verse.ayah_number,
-                        text_uthmani=verse.text_uthmani,
-                        translation_en=verse.translation_en,
-                        translation_ur=verse.translation_ur,
-                        matched_field="text_imlaei",
-                    )
+        rows = (
+            await self.db.execute(
+                select(
+                    Surah.number,
+                    Surah.name_english,
+                    Surah.name_transliteration,
+                    Verse.ayah_number,
+                    Verse.text_uthmani,
+                    Verse.translation_en,
+                    Verse.translation_ur,
+                    func.count().over().label("total"),
                 )
-        return out
-
-    async def _search_translation(self, query: str, field: str) -> list[SearchMatchItem]:
-        column = Verse.translation_en if field == "translation_en" else Verse.translation_ur
-        pattern = f"%{query}%"
-        stmt = (
-            select(Verse, Surah)
-            .join(Surah, Verse.surah_id == Surah.id)
-            .where(column.ilike(pattern))
-            .order_by(Verse.surah_id.asc(), Verse.ayah_number.asc())
-        )
-        rows = (await self.db.execute(stmt)).all()
+                .join(Surah, Verse.surah_id == Surah.id)
+                .where(matches)
+                .order_by(Surah.number, Verse.ayah_number)
+                .offset((page - 1) * page_size)
+                .limit(page_size)
+            )
+        ).all()
+        if rows:
+            total = int(rows[0].total)
+        elif page > 1:
+            total = (
+                await self.db.execute(select(func.count()).select_from(Verse).where(matches))
+            ).scalar_one()
+        else:
+            total = 0
+        logger.info("Found %d search matches for query=%r", total, clean_q)
         return [
             SearchMatchItem(
-                surah_number=surah.number,
-                surah_name_english=surah.name_english,
-                ayah_number=verse.ayah_number,
-                text_uthmani=verse.text_uthmani,
-                translation_en=verse.translation_en,
-                translation_ur=verse.translation_ur,
+                surah_number=row.number,
+                surah_name_english=row.name_english,
+                surah_name=row.name_transliteration,
+                ayah_number=row.ayah_number,
+                text_uthmani=row.text_uthmani,
+                translation_en=row.translation_en,
+                translation_ur=row.translation_ur,
                 matched_field=field,
             )
-            for verse, surah in rows
-        ]
+            for row in rows
+        ], total

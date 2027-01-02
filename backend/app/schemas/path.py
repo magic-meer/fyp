@@ -8,7 +8,7 @@ from pydantic import BaseModel, Field
 from app.schemas.srs import SRSStatsResponse
 
 LessonStatus = Literal["locked", "available", "in_progress", "completed"]
-QuizType = Literal["root", "meaning", "fill_blank", "pos"]
+QuizType = Literal["root", "meaning", "fill_blank", "pos", "word", "root_family"]
 
 
 class LessonCard(BaseModel):
@@ -45,6 +45,7 @@ class PathPlanResponse(BaseModel):
     counts: PathCounts
     next_lesson_id: int | None
     next_items: list[PathNextItem] = Field(default_factory=list)
+    levels: list[str] = Field(default_factory=list)
 
 
 class PathProgressCounts(PathCounts):
@@ -93,6 +94,9 @@ class LessonCompleteResponse(BaseModel):
     unlocked: list[int]
     xp_awarded: int
     streak_days: int
+    level: str
+    level_up: bool = False
+    next_lesson_id: int | None = None
 
 
 class LessonDetailResponse(BaseModel):
@@ -105,6 +109,18 @@ class LessonDetailResponse(BaseModel):
     est_minutes: int
     content: dict[str, Any]
     status: LessonStatus
+
+
+class QuizVerseWord(BaseModel):
+    word_id: int | None
+    text_uthmani: str | None
+
+
+class QuizVerse(BaseModel):
+    surah_number: int
+    ayah_number: int
+    translation_en: str | None = None
+    words: list[QuizVerseWord]
 
 
 class QuizOption(BaseModel):
@@ -122,6 +138,8 @@ class QuizQuestion(BaseModel):
     verse_id: int | None = None
     verse_text_uthmani: str | None = None
     hidden_position: int | None = None
+    verse: QuizVerse | None = None
+    highlight_word_id: int | None = None
 
 
 class QuizStartResponse(BaseModel):
@@ -170,9 +188,17 @@ class AssessmentSubmitRequest(BaseModel):
     answers: list[QuizAnswerRequest] = Field(default_factory=list)
 
 
+class AssessmentSkill(BaseModel):
+    type: QuizType
+    correct: int
+    total: int
+
+
 class AssessmentResultResponse(BaseModel):
     score: int
     total: int
     correct: int
     placed_level: str
     previous_level: str
+    skills: list[AssessmentSkill]
+    results: list[QuizResultItem]

@@ -1,17 +1,22 @@
 from __future__ import annotations
 
+import pytest
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.deck import Deck
 from app.models.path import Lesson, QuizAttempt
+from app.models.quran import Verse, Word
 from app.models.srs import SRSCard
+from app.models.user import User
 from app.services.lesson_seed import seed_lessons
+from app.services.progress_service import ProgressService
+from app.services.quiz_service import QuizService
 
 TINY_BANDS = {
     "beginner": (1, 2),
-    "intermediate": (3, 3),
-    "advanced": (4, 4),
+    "intermediate": (3, 8),
+    "advanced": (9, 30),
 }
 
 
@@ -101,11 +106,16 @@ async def test_wrong_answers_create_cards_in_lesson_source_deck(
         "root",
         "vocabulary",
         "verse_fill_blank",
-        "grammar_rule",
     }
     assert all(card.front and card.back for card in cards)
     assert all(card.surah_number == 1 for card in cards)
-    assert {card.ayah_number for card in cards} == {1}
+    for card in cards:
+        word = await db_session.get(Word, card.word_id)
+        assert word is not None
+        verse = await db_session.get(Verse, word.verse_id)
+        assert verse is not None
+        assert card.front == word.text_uthmani
+        assert card.ayah_number == verse.ayah_number
 
 
 async def test_correct_answers_create_no_cards(
@@ -188,3 +198,30 @@ async def test_existing_source_deck_is_reused(
     assert len(cards) == 4
     assert all(card.deck_id == source_deck.id for card in cards)
     assert len(set(result["srs_card_ids"])) == 4
+
+
+async def test_failed_submission_leaves_no_cards_behind(
+    client, auth_headers, db_session: AsyncSession, seed_quiz_data: None, monkeypatch
+) -> None:
+    await seed_lessons(db_session, bands=TINY_BANDS, min_occurrences=1)
+    await db_session.commit()
+    lesson_id = (
+        await db_session.execute(select(Lesson.id).where(Lesson.level == "beginner").order_by(Lesson.sequence).limit(1))
+    ).scalar_one()
+    started = (
+        await client.post(f"/api/v1/path/lessons/{lesson_id}/quiz", headers=auth_headers)
+    ).json()
+
+    async def broken(*_args, **_kwargs) -> None:
+        raise RuntimeError("boom")
+
+    monkeypatch.setattr(ProgressService, "apply_activity", broken)
+    user = (await db_session.execute(select(User))).scalars().one()
+    user_id = user.id
+    with pytest.raises(RuntimeError):
+        await QuizService(db_session).submit_quiz(user, started["attempt_id"], [])
+    await db_session.rollback()
+    cards = (
+        await db_session.execute(select(SRSCard.id).where(SRSCard.user_id == user_id))
+    ).scalars().all()
+    assert cards == []

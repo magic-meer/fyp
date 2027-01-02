@@ -79,7 +79,6 @@ fun BoxScope.Composer(value: String, onValueChange: (String) -> Unit) {
                 }
             },
         )
-        JIcon(JI.Mic, size = 22.dp, tint = c.onSurfaceVariant)
         Box(Modifier.size(44.dp).clip(CircleShape).background(c.primary), contentAlignment = Alignment.Center) { JIcon(JI.Send, size = 20.dp, tint = c.onPrimary) }
     }
 }
@@ -106,7 +105,7 @@ fun TutorChatScreen() {
     var sessionId by remember { mutableStateOf<Int?>(null) }
     var lastSent by remember { mutableStateOf<String?>(null) }
 
-    val arg = nav.currentArg
+    val arg = remember { nav.currentArg }
     val reference = when (arg) {
         is TutorChatArg -> arg.reference
         is TutorReferenceDto -> arg
@@ -182,7 +181,8 @@ fun TutorChatScreen() {
         back = false,
         tab = JTab.Tutor,
         title = "AI Tutor",
-        right = JI.More,
+        right = JI.Plus,
+        onRight = { newChat() },
         scroll = false,
     ) {
         if (error) {
@@ -273,7 +273,6 @@ fun TutorInputBar(
                 }
             },
         )
-        JIcon(JI.Mic, size = 22.dp, tint = c.onSurfaceVariant)
         Box(
             Modifier.size(44.dp).clip(CircleShape).background(c.primary).tappable(onClick = { onSend() }),
             contentAlignment = Alignment.Center,
@@ -293,7 +292,6 @@ fun TutorStartScreen() {
         back = false,
         tab = JTab.Tutor,
         title = "AI Tutor",
-        right = JI.More,
         overlay = {
             TutorInputBar(
                 draft = draft,
@@ -368,7 +366,7 @@ fun TutorHistoryScreen() {
         }
     }
 
-    Page(title = "Past chats", right = JI.Search) {
+    Page(title = "Past chats") {
         if (error) {
             Column(Modifier.fillMaxWidth().padding(top = 80.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 StateScreen(JI.Alert, c.errorContainer, c.error, "Could not load chats", errorMessage, "Try again", onPrimary = { loading = true; error = false }, back = true)

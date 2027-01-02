@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
@@ -12,9 +13,14 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -165,7 +171,8 @@ fun JBottomSheet(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val c = Jawhar.colors
-    Box(modifier.fillMaxSize()) {
+    BoxWithConstraints(modifier.fillMaxSize()) {
+        val tallest = maxHeight * 0.88f
         AnimatedVisibility(
             visible = visible,
             enter = fadeIn(animationSpec = motion(JawharMotion.effectsDefault())),
@@ -184,6 +191,7 @@ fun JBottomSheet(
             Column(
                 Modifier
                     .fillMaxWidth()
+                    .heightIn(max = tallest)
                     .jawharGlass(
                         shape = RoundedCornerShape(topStart = 40.dp, topEnd = 40.dp),
                         fallbackShape = SquircleTop(48.dp),
@@ -192,6 +200,7 @@ fun JBottomSheet(
                         minGlassAlpha = 0.78f,
                         shadowElevation = 24.dp,
                     )
+                    .verticalScroll(rememberScrollState())
                     .padding(start = 24.dp, end = 24.dp, top = 10.dp, bottom = 24.dp + LocalBottomInset.current),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -221,7 +230,9 @@ fun JScreen(
     topSpace: Dp = 68.dp,
     horizontalPadding: Dp = 24.dp,
     overlay: (@Composable BoxScope.() -> Unit)? = null,
-    content: @Composable ColumnScope.() -> Unit,
+    listState: LazyListState? = null,
+    list: (LazyListScope.() -> Unit)? = null,
+    content: @Composable ColumnScope.() -> Unit = {},
 ) {
     val top = LocalTopInset.current
     val extraBottom = (LocalBottomInset.current - 24.dp).coerceAtLeast(0.dp)
@@ -231,7 +242,18 @@ fun JScreen(
     Box(modifier.fillMaxSize().background(background)) {
         Box(Modifier.fillMaxSize().layerBackdrop(backdrop).background(background)) {
             val base = Modifier.fillMaxSize()
-            Column(
+            if (list != null) LazyColumn(
+                base,
+                state = listState ?: rememberLazyListState(),
+                contentPadding = PaddingValues(
+                    start = horizontalPadding,
+                    top = top + topSpace,
+                    end = horizontalPadding,
+                    bottom = (if (hasBottom) 120.dp else 32.dp) + spacing,
+                ),
+                verticalArrangement = Arrangement.spacedBy(spacing),
+                content = list,
+            ) else Column(
                 (if (scroll) base.verticalScroll(scrollState ?: rememberScrollState()) else base).padding(horizontal = horizontalPadding),
                 verticalArrangement = Arrangement.spacedBy(spacing),
             ) {

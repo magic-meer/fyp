@@ -54,7 +54,7 @@ data class SurahListDto(val items: List<SurahDto>, val total: Int)
 data class VerseListDto(val items: List<VerseDto>, val total: Int, val surah: SurahDto? = null)
 
 @Serializable
-data class AnalyzeRequestDto(val word: String)
+data class AnalyzeRequestDto(val word: String, val word_id: Int? = null)
 
 @Serializable
 data class AnalyzeResponseDto(
@@ -207,6 +207,7 @@ data class QuranSearchResponseDto(val query: String, val total: Int, val items: 
 data class SearchItemDto(
     val surah_number: Int,
     val surah_name_english: String,
+    val surah_name: String? = null,
     val ayah_number: Int,
     val text_uthmani: String,
     val translation_en: String? = null,
@@ -423,6 +424,33 @@ data class RootConcordanceResponseDto(
 // ---------- Nahw ----------
 
 @Serializable
+data class WordPartDto(
+    val text: String,
+    val kind: String,
+    val irab_ar: String,
+    val irab_en: String,
+    val role_key: String,
+    val role_en: String,
+    val is_main: Boolean = false,
+    val doubt: String? = null,
+)
+
+@Serializable
+data class WordFactDto(val label: String, val value: String)
+
+@Serializable
+data class WordGrammarDto(
+    val word_id: Int,
+    val surah_number: Int,
+    val ayah_number: Int,
+    val text_uthmani: String,
+    val translation_en: String? = null,
+    val has_grammar: Boolean,
+    val facts: List<WordFactDto> = emptyList(),
+    val parts: List<WordPartDto> = emptyList(),
+)
+
+@Serializable
 data class NahwTokenDto(
     val position: Int,
     val text_uthmani: String,
@@ -438,6 +466,7 @@ data class NahwTokenDto(
     val pos_tag: String? = null,
     val lemma: String? = null,
     val features: String? = null,
+    val parts: List<WordPartDto> = emptyList(),
 )
 
 @Serializable
@@ -647,6 +676,7 @@ data class PathPlanResponseDto(
     val counts: PathCountsDto,
     val next_lesson_id: Int? = null,
     val next_items: List<PathNextItemDto> = emptyList(),
+    val levels: List<String> = emptyList(),
 )
 
 @Serializable
@@ -705,6 +735,9 @@ data class LessonCompleteResponseDto(
     val unlocked: List<Int> = emptyList(),
     val xp_awarded: Int,
     val streak_days: Int,
+    val level: String? = null,
+    val level_up: Boolean = false,
+    val next_lesson_id: Int? = null,
 )
 
 @Serializable
@@ -719,6 +752,44 @@ data class LessonDetailResponseDto(
     val content: JsonObject = JsonObject(emptyMap()),
     val status: String,
 )
+
+@Serializable
+data class QuizVerseWordDto(
+    val word_id: Int? = null,
+    val text_uthmani: String? = null,
+)
+
+@Serializable
+data class QuizVerseDto(
+    val surah_number: Int,
+    val ayah_number: Int,
+    val word_id: Int? = null,
+    val translation_en: String? = null,
+    val words: List<QuizVerseWordDto> = emptyList(),
+)
+
+@Serializable
+data class VocabularyWordDto(
+    val word_id: Int,
+    val text_uthmani: String,
+    val gloss: String? = null,
+    val description: String? = null,
+    val count: Int? = null,
+    val examples: List<QuizVerseDto> = emptyList(),
+)
+
+@Serializable
+data class VocabularyContentDto(
+    val root: String? = null,
+    val root_letters: String? = null,
+    val occurrences: Int? = null,
+    val surah_count: Int? = null,
+    val percent_of_quran: Double? = null,
+    val words: List<VocabularyWordDto> = emptyList(),
+    val forms: List<VocabularyWordDto> = emptyList(),
+) {
+    val taught: List<VocabularyWordDto> get() = words.ifEmpty { forms }
+}
 
 @Serializable
 data class QuizOptionDto(
@@ -737,6 +808,8 @@ data class QuizQuestionDto(
     val verse_id: Int? = null,
     val verse_text_uthmani: String? = null,
     val hidden_position: Int? = null,
+    val verse: QuizVerseDto? = null,
+    val highlight_word_id: Int? = null,
 )
 
 @Serializable
@@ -934,3 +1007,135 @@ data class DailyChallengeCompleteResponseDto(
     val xp_awarded: Int,
     val already_completed: Boolean,
 )
+
+
+// ---------- Curriculum ----------
+
+@Serializable
+data class ConceptCardDto(
+    val slug: String,
+    val title: String,
+    val title_ar: String,
+    val strand: String,
+    val sequence: Int,
+    val summary: String,
+    val status: String,
+    val mastery: Double,
+    val attempts: Int,
+    val requires: List<String> = emptyList(),
+    val review_status: String,
+)
+
+@Serializable
+data class ConceptListResponseDto(
+    val concepts: List<ConceptCardDto>,
+    val mastered: Int,
+    val total: Int,
+    val next_concept: String? = null,
+)
+
+@Serializable
+data class RuleSectionDto(val heading: String, val body: String)
+
+@Serializable
+data class CurriculumWordDto(val word_id: Int, val text_uthmani: String)
+
+@Serializable
+data class CurriculumVerseDto(
+    val surah_number: Int,
+    val ayah_number: Int,
+    val text_uthmani: String,
+    val translation_en: String? = null,
+    val words: List<CurriculumWordDto>,
+)
+
+@Serializable
+data class WorkedExampleDto(
+    val word_id: Int,
+    val word_text: String,
+    val note: String,
+    val verse: CurriculumVerseDto,
+)
+
+@Serializable
+data class ConceptDetailResponseDto(
+    val slug: String,
+    val title: String,
+    val title_ar: String,
+    val strand: String,
+    val summary: String,
+    val status: String,
+    val mastery: Double,
+    val attempts: Int,
+    val review_status: String,
+    val rule: List<RuleSectionDto>,
+    val worked_examples: List<WorkedExampleDto>,
+)
+
+@Serializable
+data class ExerciseOptionDto(val id: String, val text: String)
+
+@Serializable
+data class ExerciseItemDto(
+    val id: Int,
+    val prompt: String,
+    val highlight_word_id: Int? = null,
+    val verse: CurriculumVerseDto,
+    val options: List<ExerciseOptionDto>,
+)
+
+@Serializable
+data class PracticeResponseDto(val concept: String, val exercises: List<ExerciseItemDto>)
+
+@Serializable
+data class ExerciseAnswerRequestDto(val option_id: String)
+
+@Serializable
+data class ExerciseAnswerResponseDto(
+    val exercise_id: Int,
+    val correct: Boolean,
+    val correct_option_id: String,
+    val explanation: String,
+    val mastery: Double,
+    val attempts: Int,
+    val mastered: Boolean,
+    val xp_awarded: Int,
+    val unlocked: List<String> = emptyList(),
+)
+
+@Serializable
+data class SurahGoalResponseDto(
+    val surah_number: Int,
+    val name_arabic: String,
+    val name_transliteration: String,
+    val verses: List<CurriculumVerseDto>,
+    val concepts: List<ConceptCardDto>,
+    val mastered: Int,
+    val total: Int,
+    val next_concept: String? = null,
+)
+
+@Serializable
+data class PlacementTestDto(val total: Int, val questions: List<QuizQuestionDto> = emptyList())
+
+@Serializable
+data class PlacementSkillDto(val type: String, val correct: Int, val total: Int)
+
+@Serializable
+data class PlacementResultDto(
+    val correct: Int,
+    val total: Int,
+    val placed_level: String,
+    val previous_level: String,
+    val skills: List<PlacementSkillDto> = emptyList(),
+    val results: List<QuizResultItemDto> = emptyList(),
+)
+
+@Serializable
+data class DeleteAccountRequestDto(val password: String)
+
+@Serializable
+data class ForgotPasswordRequestDto(val email: String)
+
+@Serializable
+data class ResetPasswordRequestDto(val email: String, val code: String, val new_password: String)

@@ -38,6 +38,7 @@ class Settings(BaseSettings):
     tutor_daily_message_limit: int = 40
     tutor_history_max_tokens: int = 2000
     srs_daily_new_cards_limit: int = 20
+    curriculum_show_drafts: bool = False
 
     nahw_parser_url: str = "http://localhost:8765"
     nahw_farasa_parser_url: str = "http://localhost:8766"
@@ -48,6 +49,12 @@ class Settings(BaseSettings):
     cache_enabled: bool = False
     cache_key_prefix: str = "jawhar:"
     cache_ttl_seconds: int = Field(default=300, ge=1)
+
+    smtp_host: str | None = None
+    smtp_port: int = 587
+    smtp_username: str | None = None
+    smtp_password: str | None = None
+    smtp_from: str | None = None
 
     log_level: str = "INFO"
     log_json: bool = False

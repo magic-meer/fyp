@@ -16,9 +16,12 @@ val LocalApi = compositionLocalOf { ApiClient() }
 
 enum class ThemeMode { System, Light, Dark }
 
+data class LastRead(val surah: Int, val ayah: Int)
+
 object AppState {
     val api = ApiClient()
-    val storage: SettingsStorage = createSettingsStorage()
+    var storage: SettingsStorage = createSettingsStorage()
+        private set
 
     var galleryEnabled: Boolean = false
     var themeMode by mutableStateOf(ThemeMode.System)
@@ -26,6 +29,8 @@ object AppState {
     var isUsingLocalBackend by mutableStateOf(false)
     var isGuestMode by mutableStateOf(false)
     var onboardingCompleted by mutableStateOf(false)
+    var lastRead by mutableStateOf<LastRead?>(null)
+        private set
 
     var arabicTextSize by mutableStateOf(0.6f)
     var showTransliteration by mutableStateOf(true)
@@ -44,6 +49,12 @@ object AppState {
         loadSettings()
     }
 
+    /** Read and save settings somewhere else; tests use this to leave the real ones alone. */
+    fun useStorage(other: SettingsStorage) {
+        storage = other
+        loadSettings()
+    }
+
     fun loadSettings() {
         Session.load(storage)
 
@@ -57,10 +68,12 @@ object AppState {
             appFont = try { AppFont.valueOf(savedFont) } catch (_: Exception) { AppFont.System }
         }
 
+        val lastSurah = storage.getInt("reader.last_surah", 0)
+        lastRead = if (lastSurah > 0) LastRead(lastSurah, storage.getInt("reader.last_ayah", 1)) else null
         onboardingCompleted = storage.getBoolean("settings.onboarding_completed", false)
-        arabicTextSize = storage.getFloat("settings.arabic_text_size", 0.6f)
-        showTransliteration = storage.getBoolean("settings.show_transliteration", true)
-        showTranslation = storage.getBoolean("settings.show_translation", true)
+        arabicTextSize = storage.getFloat("reader.text_size", 0.6f)
+        showTransliteration = storage.getBoolean("reader.show_transliteration", true)
+        showTranslation = storage.getBoolean("reader.show_translation", true)
         dailyGoalMinutes = storage.getInt("settings.daily_goal_minutes", 10)
         notificationsEnabled = storage.getBoolean("settings.notifications_enabled", true)
         liquidGlassEnabled = storage.getBoolean("settings.liquid_glass_enabled", true)
@@ -87,19 +100,26 @@ object AppState {
         storage.putBoolean("settings.onboarding_completed", completed)
     }
 
+    fun updateLastRead(place: LastRead) {
+        if (place == lastRead) return
+        lastRead = place
+        storage.putInt("reader.last_surah", place.surah)
+        storage.putInt("reader.last_ayah", place.ayah)
+    }
+
     fun updateArabicTextSize(size: Float) {
         arabicTextSize = size
-        storage.putFloat("settings.arabic_text_size", size)
+        storage.putFloat("reader.text_size", size)
     }
 
     fun updateShowTransliteration(show: Boolean) {
         showTransliteration = show
-        storage.putBoolean("settings.show_transliteration", show)
+        storage.putBoolean("reader.show_transliteration", show)
     }
 
     fun updateShowTranslation(show: Boolean) {
         showTranslation = show
-        storage.putBoolean("settings.show_translation", show)
+        storage.putBoolean("reader.show_translation", show)
     }
 
     fun updateDailyGoalMinutes(minutes: Int) {
@@ -179,6 +199,9 @@ object AppState {
     fun logout() {
         Session.clear(storage)
         isGuestMode = false
+        lastRead = null
+        storage.remove("reader.last_surah")
+        storage.remove("reader.last_ayah")
     }
 
     suspend fun signOut() {

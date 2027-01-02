@@ -6,6 +6,7 @@ import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.plugins.timeout
 import io.ktor.client.request.delete
 import io.ktor.client.request.get
+import io.ktor.client.request.parameter
 import io.ktor.client.request.patch
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
@@ -26,10 +27,7 @@ expect fun defaultApiBaseUrl(): String
 
 expect suspend fun probeLocalBackend(timeoutMs: Int): Boolean
 
-/** Render production backend URL — single source of truth. Change here, not in platform files. */
-val RENDER_API_BASE_URL: String = "https://fyp-obss.onrender.com"
-
-class ApiClient(val baseUrl: String = RENDER_API_BASE_URL) {
+class ApiClient(val baseUrl: String = BackendConfig.url) {
     val http: HttpClient = createHttpClient()
 
     var currentBaseUrl: String = baseUrl
@@ -38,12 +36,18 @@ class ApiClient(val baseUrl: String = RENDER_API_BASE_URL) {
     var isUsingLocalBackend: Boolean = false
         private set
 
+    suspend fun loadBaseUrl() {
+        BackendConfig.load()
+        if (!isUsingLocalBackend) currentBaseUrl = BackendConfig.url
+    }
+
     suspend fun resolveBaseUrl() {
+        loadBaseUrl()
         if (probeLocalBackend(1500)) {
             currentBaseUrl = defaultApiBaseUrl()
             isUsingLocalBackend = true
         } else {
-            currentBaseUrl = RENDER_API_BASE_URL
+            currentBaseUrl = BackendConfig.url
             isUsingLocalBackend = false
         }
     }
@@ -61,10 +65,10 @@ class ApiClient(val baseUrl: String = RENDER_API_BASE_URL) {
         http.get("$currentBaseUrl/api/v1/quran/verses/$verseId").body()
 
     suspend fun getVerses(surahId: Int, page: Int = 1, pageSize: Int = 50): VerseListDto =
-        http.get("$currentBaseUrl/api/v1/quran/verses?surah_id=$surahId&page=$page&page_size=$pageSize").body()
+        http.get("$currentBaseUrl/api/v1/quran/verses?surah_id=$surahId&page=$page&page_size=$pageSize&include_features=false").body()
 
     suspend fun getVersesByJuz(juzNumber: Int, page: Int = 1, pageSize: Int = 50): VerseListDto =
-        http.get("$currentBaseUrl/api/v1/quran/verses?juz_number=$juzNumber&page=$page&page_size=$pageSize").body()
+        http.get("$currentBaseUrl/api/v1/quran/verses?juz_number=$juzNumber&page=$page&page_size=$pageSize&include_features=false").body()
 
     suspend fun listJuz(): JuzListResponseDto =
         http.get("$currentBaseUrl/api/v1/quran/juz").body()
@@ -75,10 +79,10 @@ class ApiClient(val baseUrl: String = RENDER_API_BASE_URL) {
             setBody(AnalyzeRequestDto(word))
         }.body()
 
-    suspend fun analyzeFull(word: String): MorphologyAnalyzeResponseDto =
+    suspend fun analyzeFull(word: String, wordId: Int? = null): MorphologyAnalyzeResponseDto =
         http.post("$currentBaseUrl/api/v1/morphology/analyze") {
             contentType(ContentType.Application.Json)
-            setBody(AnalyzeRequestDto(word))
+            setBody(AnalyzeRequestDto(word, wordId))
         }.body()
 
     suspend fun segment(word: String): SegmentationDetailDto =
@@ -166,6 +170,24 @@ object AuthApi {
         Session.save(com.meher.jawhar.data.AppState.storage, res.tokens.access_token, res.tokens.refresh_token, res.user.name, res.user.email)
         com.meher.jawhar.data.AppState.updateOnboardingCompleted(true)
         return res
+    }
+
+    suspend fun forgotPassword(api: ApiClient, email: String) {
+        api.http.post("${api.currentBaseUrl}/api/v1/auth/forgot-password") {
+            contentType(ContentType.Application.Json)
+            setBody(ForgotPasswordRequestDto(email))
+        }
+    }
+
+    suspend fun resetPassword(api: ApiClient, email: String, code: String, newPassword: String) {
+        api.http.post("${api.currentBaseUrl}/api/v1/auth/reset-password") {
+            contentType(ContentType.Application.Json)
+            setBody(ResetPasswordRequestDto(email, code, newPassword))
+        }
+    }
+
+    suspend fun deleteAccount(api: ApiClient, password: String) {
+        api.authorizedPost("${api.currentBaseUrl}/api/v1/auth/delete-account", DeleteAccountRequestDto(password))
     }
 
     suspend fun register(api: ApiClient, email: String, name: String, password: String): AuthResponseDto {
@@ -380,7 +402,11 @@ suspend fun ApiClient.deleteDeck(deckId: Int) =
 // ---------- Quran ----------
 
 suspend fun ApiClient.search(q: String, page: Int = 1, pageSize: Int = 20): QuranSearchResponseDto =
-    http.get("$currentBaseUrl/api/v1/quran/search?q=$q&page=$page&page_size=$pageSize").body()
+    http.get("$currentBaseUrl/api/v1/quran/search") {
+        parameter("q", q)
+        parameter("page", page)
+        parameter("page_size", pageSize)
+    }.body()
 
 suspend fun ApiClient.roots(minCount: Int? = null, posTag: String? = null, surahNumber: Int? = null, limit: Int = 50): RootRankResponseDto {
     val params = buildList {
@@ -406,6 +432,9 @@ suspend fun ApiClient.deleteBookmark(bookmarkId: Int) =
     authorizedDelete("$currentBaseUrl/api/v1/bookmarks/$bookmarkId")
 
 // ---------- Nahw ----------
+
+suspend fun ApiClient.nahwWord(wordId: Int): WordGrammarDto =
+    http.get("$currentBaseUrl/api/v1/nahw/word/$wordId").body()
 
 suspend fun ApiClient.nahwVerse(surah: Int, ayah: Int): NahwVerseResponseDto =
     http.get("$currentBaseUrl/api/v1/nahw/verse/$surah/$ayah").body()
@@ -443,8 +472,14 @@ suspend fun ApiClient.tutorSession(sessionId: Int): TutorSessionDetailDto =
 
 // ---------- Learning Path ----------
 
-suspend fun ApiClient.pathPlan(): PathPlanResponseDto =
-    authorizedGet("$currentBaseUrl/api/v1/path/plan").body()
+suspend fun ApiClient.pathPlan(level: String? = null): PathPlanResponseDto =
+    authorizedGet("$currentBaseUrl/api/v1/path/plan" + if (level != null) "?level=$level" else "").body()
+
+suspend fun ApiClient.placementTest(): PlacementTestDto =
+    authorizedGet("$currentBaseUrl/api/v1/path/assess").body()
+
+suspend fun ApiClient.submitPlacement(answers: List<QuizAnswerRequestDto>): PlacementResultDto =
+    authorizedPost("$currentBaseUrl/api/v1/path/assess", QuizSubmitRequestDto(answers)).body()
 
 suspend fun ApiClient.pathLessons(module: String? = null, status: String? = null): LessonListResponseDto {
     val params = buildList {
@@ -469,6 +504,23 @@ suspend fun ApiClient.pathSubmitQuiz(attemptId: Int, answers: List<QuizAnswerReq
 
 suspend fun ApiClient.pathProgress(): PathProgressResponseDto =
     authorizedGet("$currentBaseUrl/api/v1/path/progress").body()
+
+// ---------- Curriculum ----------
+
+suspend fun ApiClient.curriculumConcepts(): ConceptListResponseDto =
+    authorizedGet("$currentBaseUrl/api/v1/curriculum/concepts").body()
+
+suspend fun ApiClient.curriculumConcept(slug: String): ConceptDetailResponseDto =
+    authorizedGet("$currentBaseUrl/api/v1/curriculum/concepts/$slug").body()
+
+suspend fun ApiClient.curriculumPractice(slug: String): PracticeResponseDto =
+    authorizedPost("$currentBaseUrl/api/v1/curriculum/concepts/$slug/practice", JsonObject(emptyMap())).body()
+
+suspend fun ApiClient.curriculumAnswer(exerciseId: Int, optionId: String): ExerciseAnswerResponseDto =
+    authorizedPost("$currentBaseUrl/api/v1/curriculum/exercises/$exerciseId/answer", ExerciseAnswerRequestDto(optionId)).body()
+
+suspend fun ApiClient.curriculumGoal(surahNumber: Int): SurahGoalResponseDto =
+    authorizedGet("$currentBaseUrl/api/v1/curriculum/goals/$surahNumber").body()
 
 // ---------- Health ----------
 

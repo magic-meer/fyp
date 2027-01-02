@@ -159,7 +159,7 @@ fun JQuizOption(
             JText(letter, t.labelL, if (state == JQuizState.Default) c.onSurfaceVariant else accent)
         }
         Box(Modifier.weight(1f)) {
-            if (arabic) JArabic(text, t.arabicTitle, c.onSurface, Modifier.fillMaxWidth(), TextAlign.End)
+            if (arabic) JArabic(text, t.arabicQuranM, c.onSurface, Modifier.fillMaxWidth(), TextAlign.End)
             else JText(text, t.bodyL, c.onSurface)
         }
         if (state == JQuizState.Correct) JIcon(JI.Check, size = 22.dp, tint = c.success)
@@ -169,7 +169,7 @@ fun JQuizOption(
 
 enum class GrammarRole(val label: String) {
     Faail("FA'IL"), Maful("MAF'UL BIHI"), Mubtada("MUBTADA"), Khabar("KHABAR"),
-    Nat("NA'T"), Harf("HARF"), Mudaf("MUDAF ILAYH");
+    Nat("NA'T"), Harf("HARF"), Mudaf("MUDAF ILAYH"), Verb("VERB"), Other("OTHER");
 
     fun color(c: JawharColors): Color = when (this) {
         Faail -> c.roleFaail
@@ -179,6 +179,8 @@ enum class GrammarRole(val label: String) {
         Nat -> c.roleNat
         Harf -> c.roleHarf
         Mudaf -> c.roleMudaf
+        Verb -> c.primary
+        Other -> c.onSurfaceVariant
     }
 }
 
@@ -188,6 +190,7 @@ fun JWordChip(
     role: GrammarRole,
     modifier: Modifier = Modifier,
     selected: Boolean = false,
+    label: String = role.label,
     onClick: (() -> Unit)? = null,
 ) {
     val c = Jawhar.colors
@@ -198,7 +201,7 @@ fun JWordChip(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         JArabic(word, Jawhar.type.arabicQuranM, col)
-        JText(role.label, Jawhar.type.labelS, col)
+        JText(label, Jawhar.type.labelS, col)
     }
 }
 
@@ -368,8 +371,8 @@ fun JLessonNode(label: String, state: JNodeState, modifier: Modifier = Modifier,
     }
 }
 
-enum class JRating(val label: String, val interval: String) {
-    Again("Again", "<1m"), Hard("Hard", "1d"), Good("Good", "3d"), Easy("Easy", "7d")
+enum class JRating(val label: String) {
+    Again("Again"), Hard("Hard"), Good("Good"), Easy("Easy")
 }
 
 @Composable
@@ -387,7 +390,6 @@ fun JRatingButton(rating: JRating, onClick: () -> Unit, modifier: Modifier = Mod
         verticalArrangement = Arrangement.Center,
     ) {
         JText(rating.label, Jawhar.type.titleS, spec.second)
-        JText(rating.interval, Jawhar.type.bodyS, spec.second)
     }
 }
 

@@ -59,14 +59,20 @@ import com.meher.jawhar.data.api.nahwParsers
 import com.meher.jawhar.nahw.NahwNode
 import com.meher.jawhar.nahw.NahwSentence
 import com.meher.jawhar.nahw.buildNahwForest
+import com.meher.jawhar.nahw.roleColor
+import com.meher.jawhar.nahw.roleLabel
 import com.meher.jawhar.design.*
 import com.meher.jawhar.nav.Dest
 import com.meher.jawhar.nav.LocalNav
+import com.meher.jawhar.nav.LocalSession
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 
 data class NahwExample(val ref: String, val text: String)
+
+/** The corpus writes "ـ" for a word that has no root. */
+fun realRoot(root: String?): String? = root?.takeIf { it.isNotBlank() && it != "ـ" }
 
 fun nahwExample(ref: String, verse: VerseDto): NahwExample = NahwExample(ref, verse.text_uthmani)
 
@@ -114,7 +120,7 @@ fun humanizeNahwParser(source: String): String = when (source.trim().lowercase()
 }
 
 fun nahwResultLabel(source: String): String =
-    if (source == "corpus") "Verified corpus annotation"
+    if (source == "corpus") "From the Quranic treebank"
     else "Machine-parsed by ${humanizeNahwParser(source)} — may contain errors"
 
 @Composable
@@ -124,44 +130,48 @@ fun SarfEngineScreen(timeout: Boolean = false) {
     val c = Jawhar.colors
     val t = Jawhar.type
     val scope = rememberCoroutineScope()
-    var word by remember { mutableStateOf("يَكْتُبُونَ") }
-    var failed by remember { mutableStateOf(timeout) }
-    var result by remember { mutableStateOf<MorphologyAnalyzeResponseDto?>(null) }
+    val st = LocalSession.current.sarf
+    val route = remember { nav.route }
+    val failed = st.failed || timeout
+    val result = st.result
     var decks by remember { mutableStateOf<List<com.meher.jawhar.data.api.DeckDto>>(emptyList()) }
     var showDecks by remember { mutableStateOf(false) }
     var deckMsg by remember { mutableStateOf<String?>(null) }
     val submitTracker = remember { SubmitTracker() }
 
+    LaunchedEffect(route) {
+        if (st.enter(route)) submitTracker.submit()
+    }
+
     LaunchedEffect(submitTracker.requestId) {
         if (submitTracker.requestId == 0) return@LaunchedEffect
-        failed = false
-        result = null
+        st.failed = false
+        st.result = null
         try {
-            result = api.analyzeFull(word)
+            st.result = api.analyzeFull(st.word, st.wordId)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            failed = true
+            st.failed = true
         } finally {
             submitTracker.finish()
         }
     }
 
-    val root = result?.root
+    val root = realRoot(result?.root)
     val showResult = result != null
 
     Page(
         title = "Sarf Engine",
-        right = JI.More,
         cta = {
             if (failed) JButton("Back", { nav.back() }, style = JButtonStyle.Neutral)
-            else if (showResult) {
+            else if (root != null) {
                 val r = result
                 TwoButtons(
                     "Word family",
-                    { nav.go(Dest.WordFamily, r?.root) },
+                    { nav.go(Dest.WordFamily, root) },
                     "Conjugation",
-                    { nav.go(Dest.Conjugation, ConjugationNavArg(root = r?.root ?: "كتب", form = r?.detected_form?.form_number ?: 1, lemma = r?.lemma)) },
+                    { nav.go(Dest.Conjugation, ConjugationNavArg(root = root, form = r?.detected_form?.form_number ?: 1, lemma = r?.lemma)) },
                 )
             }
         },
@@ -169,9 +179,10 @@ fun SarfEngineScreen(timeout: Boolean = false) {
         JCard(Modifier.fillMaxWidth(), radius = 30.dp, padding = 20.dp) {
             JText("ARABIC WORD", t.labelS, c.onSurfaceSubtle)
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-                BasicTextField(word, { word = it; result = null }, Modifier.fillMaxWidth(), textStyle = t.arabicQuranL.copy(color = c.onSurface), cursorBrush = SolidColor(c.primary), singleLine = true)
+                BasicTextField(st.word, { st.edit(it) }, Modifier.fillMaxWidth(), textStyle = t.arabicQuranL.copy(color = c.onSurface), cursorBrush = SolidColor(c.primary), singleLine = true)
             }
-            JButton("Analyse", { submitTracker.submit() }, Modifier.width(112.dp), height = 36.dp, enabled = !submitTracker.loading && word.isNotBlank())
+            if (st.word.isEmpty()) JText("Type an Arabic word, or tap one in the Quran", t.bodyS, c.onSurfaceVariant)
+            JButton("Analyse", { submitTracker.submit() }, Modifier.width(112.dp), height = 36.dp, enabled = !submitTracker.loading && st.word.isNotBlank())
         }
         when {
             submitTracker.loading -> {
@@ -190,13 +201,11 @@ fun SarfEngineScreen(timeout: Boolean = false) {
             }
             showResult -> {
                 val r = result!!
-                val rootLetters = (r.root ?: "—").let { root ->
-                    if (root.contains(" ")) root.split(" ").filter { it.isNotBlank() }.take(3)
-                    else root.toList().map { it.toString() }.take(3)
-                }
+                val rootLetters = root.orEmpty().filterNot { it.isWhitespace() }.map { it.toString() }
                 HeroCard(color = c.primaryContainer, starColor = c.primary, stars = listOf(StarSpec(330.dp, 20.dp, 220.dp, 0.2f))) {
                     JText("ROOT", t.labelS, c.onPrimaryContainer)
-                    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                    if (root == null) JText("This word has no root", t.titleL, c.onSurface, Modifier.padding(vertical = 12.dp))
+                    else CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                         Row(Modifier.fillMaxWidth().padding(vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                             rootLetters.forEach { l ->
                                 Box(Modifier.size(56.dp).clip(CircleShape).background(c.bgSurface), contentAlignment = Alignment.Center) { JArabic(l, t.arabicHeading, c.onPrimaryContainer) }
@@ -267,14 +276,14 @@ fun WordFamilyScreen() {
     val api = LocalApi.current
     val c = Jawhar.colors
     val t = Jawhar.type
-    val root = (nav.currentArg as? String)?.takeIf { it.isNotBlank() } ?: "كتب"
+    val root = remember { realRoot(nav.currentArg as? String) }
     var filter by remember { mutableStateOf(0) }
     var family by remember { mutableStateOf<WordFamilyResponseDto?>(null) }
     var loading by remember { mutableStateOf(true) }
 
     LaunchedEffect(root) {
         loading = true
-        try { family = api.wordFamily(root) } catch (_: Exception) { family = null } finally { loading = false }
+        try { family = root?.let { api.wordFamily(it) } } catch (e: CancellationException) { throw e } catch (_: Exception) { family = null } finally { loading = false }
     }
 
     val groups = family?.groups ?: emptyList()
@@ -283,7 +292,7 @@ fun WordFamilyScreen() {
         Triple(g.lemma ?: posLabel(g.pos_tag) ?: "?", allColors[i % allColors.size], -90.0 + i * 72.0)
     }
 
-    Page(title = "Word family", right = JI.More) {
+    Page(title = "Word family") {
         Box(Modifier.fillMaxWidth().height(300.dp), contentAlignment = Alignment.Center) {
             Canvas(Modifier.size(300.dp)) {
                 val r = 112.dp.toPx()
@@ -295,7 +304,7 @@ fun WordFamilyScreen() {
                 }
             }
             Box(Modifier.size(104.dp).softShadow(CircleShape, 12.dp, 0.3f).clip(CircleShape).background(c.primary), contentAlignment = Alignment.Center) {
-                JArabic(family?.root ?: "ك ت ب", t.arabicHeading, c.onPrimary)
+                JArabic((family?.root ?: root).orEmpty(), t.arabicHeading, c.onPrimary)
             }
             nodes.forEach { n ->
                 val a = n.third * PI / 180.0
@@ -337,7 +346,7 @@ fun ConjugationScreen() {
     val api = LocalApi.current
     val c = Jawhar.colors
     val t = Jawhar.type
-    val arg = nav.currentArg as? ConjugationNavArg
+    val arg = remember { nav.currentArg as? ConjugationNavArg }
     val root = arg?.root?.takeIf { it.isNotBlank() } ?: "كتب"
     var tense by remember { mutableStateOf(0) }
     var voice by remember { mutableStateOf(0) }
@@ -366,7 +375,7 @@ fun ConjugationScreen() {
     val voiceKey = if (voice == 1) "passive" else "active"
     val selectedTable = conjugation?.tables?.firstOrNull { it.tense == tenseKey && it.voice == voiceKey }
 
-    Page(title = "Conjugation", right = JI.More) {
+    Page(title = "Conjugation") {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 JText(conjugation?.form_name ?: "Verb form", t.titleL, c.onSurface)
@@ -467,7 +476,7 @@ fun NahwInputScreen() {
         examplesLoading = false
     }
 
-    Page(title = "Nahw Parser", right = JI.More, cta = {
+    Page(title = "Nahw Parser", cta = {
         val parserBlocked = parsers.firstOrNull { it.id == selectedParser }?.available == false
         if (loading) {
             JButton("Parsing…", {}, enabled = false)
@@ -595,27 +604,13 @@ private fun irabDisplay(irab: String?): String? {
     return "$label ($raw)"
 }
 
-private fun roleKeyToGrammarRole(roleKey: String?, c: JawharColors): GrammarRole {
-    val key = (roleKey ?: "").lowercase()
-    return when {
-        key.contains("mubtada") -> GrammarRole.Mubtada
-        key.contains("khabar") -> GrammarRole.Khabar
-        key.contains("na't") || key.contains("nat") || key.contains("naat") -> GrammarRole.Nat
-        key.contains("mudaf") -> GrammarRole.Mudaf
-        key.contains("fa'il") || key.contains("fail") || key.contains("فاعل") -> GrammarRole.Faail
-        key.contains("maf'ul") || key.contains("maful") || key.contains("مفعول") -> GrammarRole.Maful
-        key.contains("harf") || key.contains("jar") -> GrammarRole.Harf
-        else -> GrammarRole.Harf
-    }
-}
-
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun NahwResultScreen() {
     val nav = LocalNav.current
     val c = Jawhar.colors
     val t = Jawhar.type
-    val parseResult = nahwDisplay(nav.currentArg)
+    val parseResult = remember { nahwDisplay(nav.currentArg) }
     val tokens = parseResult?.tokens ?: emptyList()
     val hasError = parseResult == null || tokens.isEmpty()
     val forest = remember(parseResult) {
@@ -624,47 +619,52 @@ fun NahwResultScreen() {
     }
     var selected by remember { mutableStateOf<Int?>(null) }
 
-    Page(title = "Nahw Parser", right = JI.More, overlay = {
+    Page(title = if (parseResult?.source == "corpus") "I'rab" else "Nahw Parser", overlay = {
         val s = selected
         if (s != null && s < tokens.size) {
             val tok = tokens[s]
             val explanation = nahwRoleExplanation(tok.role_key)
-            val role = roleKeyToGrammarRole(tok.role_key, c)
+            val role = roleColor(tok.role_key)
             JBottomSheet(onDismiss = { selected = null }, visible = true) {
                 Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    JTag(explanation?.short ?: tok.role_en, background = role.color(c).copy(alpha = 0.14f), color = role.color(c), height = 28.dp)
+                    JTag(roleLabel(tok.role_key, explanation?.short ?: tok.role_en), background = role.color(c).copy(alpha = 0.14f), color = role.color(c), height = 28.dp)
                     JArabic(tok.text_uthmani, t.arabicWordL, c.onSurface)
-                    if (explanation != null) {
-                        JText(explanation.en, t.bodyM, c.onSurfaceVariant, textAlign = TextAlign.Center)
-                        JText(explanation.ar, t.bodyM, c.onSurfaceSubtle, textAlign = TextAlign.Center)
-                    }
-                    JCard(Modifier.fillMaxWidth(), padding = 16.dp) {
-                        val friendlyRows = buildList {
-                            add("Role" to (explanation?.short ?: tok.role_en))
-                            irabDisplay(tok.irab)?.let { add("I'rab" to it) }
-                            tok.pos_tag?.let { add("Part of speech" to (posLabel(it) ?: it)) }
-                            tok.lemma?.let { add("Lemma" to it) }
+                    if (tok.parts.isNotEmpty()) {
+                        WordParts(tok.parts)
+                        JText(GRAMMAR_SOURCE_NOTE, t.bodyS, c.onSurfaceSubtle)
+                    } else {
+                        if (explanation != null) {
+                            JText(explanation.en, t.bodyM, c.onSurfaceVariant, textAlign = TextAlign.Center)
+                            JText(explanation.ar, t.bodyM, c.onSurfaceSubtle, textAlign = TextAlign.Center)
                         }
-                        friendlyRows.forEach { (label, value) ->
-                            Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                                JText(label, t.labelM, c.onSurfaceSubtle)
-                                JText(value, t.titleS, c.onSurface)
+                        JCard(Modifier.fillMaxWidth(), padding = 16.dp) {
+                            val friendlyRows = buildList {
+                                add("Role" to (explanation?.short ?: tok.role_en))
+                                irabDisplay(tok.irab)?.let { add("I'rab" to it) }
+                                tok.pos_tag?.let { add("Part of speech" to (posLabel(it) ?: it)) }
+                                tok.lemma?.let { add("Lemma" to it) }
                             }
-                        }
-                        JText("Advanced details", t.labelM, c.onSurfaceSubtle, Modifier.padding(top = 8.dp, bottom = 4.dp))
-                        val rawRows = buildList {
-                            add("Role (AR)" to (tok.role_ar ?: "—"))
-                            add("Role key" to tok.role_key)
-                            add("Dep. type" to (tok.dep_type ?: "—"))
-                            add("I'rab (raw)" to (tok.irab ?: "—"))
-                            add("Head index" to (tok.head_index?.toString() ?: "—"))
-                            add("Sentence" to (tok.sentence_index?.toString() ?: "—"))
-                            tok.features?.takeIf { it.isNotBlank() }?.let { add("Features" to it) }
-                        }
-                        rawRows.forEach { (label, value) ->
-                            Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                                JText(label, t.labelM, c.onSurfaceSubtle)
-                                JText(value, t.bodyS, c.onSurfaceVariant)
+                            friendlyRows.forEach { (label, value) ->
+                                Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                                    JText(label, t.labelM, c.onSurfaceSubtle)
+                                    JText(value, t.titleS, c.onSurface)
+                                }
+                            }
+                            JText("Advanced details", t.labelM, c.onSurfaceSubtle, Modifier.padding(top = 8.dp, bottom = 4.dp))
+                            val rawRows = buildList {
+                                add("Role (AR)" to (tok.role_ar ?: "—"))
+                                add("Role key" to tok.role_key)
+                                add("Dep. type" to (tok.dep_type ?: "—"))
+                                add("I'rab (raw)" to (tok.irab ?: "—"))
+                                add("Head index" to (tok.head_index?.toString() ?: "—"))
+                                add("Sentence" to (tok.sentence_index?.toString() ?: "—"))
+                                tok.features?.takeIf { it.isNotBlank() }?.let { add("Features" to it) }
+                            }
+                            rawRows.forEach { (label, value) ->
+                                Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                                    JText(label, t.labelM, c.onSurfaceSubtle)
+                                    JText(value, t.bodyS, c.onSurfaceVariant)
+                                }
                             }
                         }
                     }
@@ -712,20 +712,24 @@ fun NahwResultScreen() {
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                     FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         tokens.forEachIndexed { i, tok ->
-                            val role = roleKeyToGrammarRole(tok.role_key, c)
-                            JWordChip(tok.text_uthmani, role, selected = selected == i, onClick = { selected = i })
+                            val role = roleColor(tok.role_key)
+                            JWordChip(tok.text_uthmani, role, selected = selected == i, label = roleLabel(tok.role_key, tok.role_en), onClick = { selected = i })
                         }
                     }
                 }
             }
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (tokens.any { it.parts.isNotEmpty() }) {
+                SectionTitle("I'rab, word by word")
                 tokens.forEach { tok ->
-                    val role = roleKeyToGrammarRole(tok.role_key, c)
-                    val label = nahwRoleExplanation(tok.role_key)?.short ?: tok.role_en
-                    JTag(label, background = role.color(c).copy(alpha = 0.14f), color = role.color(c), height = 28.dp)
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        JArabic(tok.text_uthmani, t.arabicQuranL, c.onSurface, Modifier.fillMaxWidth(), TextAlign.Start)
+                        WordParts(tok.parts)
+                    }
                 }
+                JText(GRAMMAR_SOURCE_NOTE, t.bodyS, c.onSurfaceSubtle)
+            } else {
+                JText("Tap any word above to see its full grammatical breakdown.", t.bodyS, c.onSurfaceVariant)
             }
-            JText("Tap any word above to see its full grammatical breakdown.", t.bodyS, c.onSurfaceVariant)
         }
     }
 }
@@ -790,7 +794,7 @@ private fun NahwNodeRow(
 ) {
     val c = Jawhar.colors
     val t = Jawhar.type
-    val role = roleKeyToGrammarRole(node.token.role_key, c)
+    val role = roleColor(node.token.role_key)
     val selected = node.token.position == selectedPosition
     Row(
         Modifier
@@ -805,7 +809,7 @@ private fun NahwNodeRow(
         Box(Modifier.size(8.dp).clip(CircleShape).background(role.color(c)))
         JArabic(node.token.text_uthmani, t.arabicWordL, c.onSurface)
         JText(
-            nahwRoleExplanation(node.token.role_key)?.short ?: node.token.role_en,
+            roleLabel(node.token.role_key, node.token.role_en),
             t.labelM,
             c.onSurfaceVariant,
             Modifier.weight(1f),

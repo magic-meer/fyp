@@ -17,6 +17,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -60,10 +62,15 @@ fun App() {
         glassConfig = AppState.glassConfig(),
     ) {
         val nav = remember { JNav(Dest.Splash) }
-        val session = remember { ScreenSession() }
+        val sessionScope = rememberCoroutineScope()
+        val session = remember { ScreenSession(sessionScope) }
         val canHandleBack = nav.canGoBack || (nav.current in Dest.TabDestinations && nav.current != Dest.Home)
 
+        var backendConfigured by remember { mutableStateOf(false) }
+
         LaunchedEffect(Unit) {
+            AppState.api.loadBaseUrl()
+            backendConfigured = true
             AppState.resolveBackendUrl()
         }
 
@@ -81,6 +88,7 @@ fun App() {
 
         CompositionLocalProvider(LocalNav provides nav, LocalSession provides session, LocalApi provides AppState.api) {
             BoxWithConstraints(Modifier.fillMaxSize().background(Jawhar.colors.bgBase)) {
+                if (!backendConfigured) return@BoxWithConstraints
                 if (maxWidth > 760.dp && maxHeight > 560.dp) {
                     DesktopShell(nav, maxHeight)
                 } else {
@@ -94,10 +102,10 @@ fun App() {
 @Composable
 private fun ScreenHost(nav: JNav) {
     AnimatedContent(
-        targetState = nav.current,
+        targetState = nav.route,
         label = "screen_stack",
         transitionSpec = {
-            val isTab = nav.isTabSwitch || (initialState in Dest.TabDestinations && targetState in Dest.TabDestinations)
+            val isTab = nav.isTabSwitch || (initialState.dest in Dest.TabDestinations && targetState.dest in Dest.TabDestinations)
             if (isTab) {
                 fadeIn(animationSpec = motion(JawharMotion.effectsDefault())) togetherWith
                     fadeOut(animationSpec = motion(JawharMotion.effectsFast()))
@@ -116,8 +124,8 @@ private fun ScreenHost(nav: JNav) {
                 }
             }
         },
-    ) { id ->
-        val spec = activeCatalog[id]
+    ) { route ->
+        val spec = activeCatalog[route.dest]
         if (spec != null) spec.content()
     }
 }
